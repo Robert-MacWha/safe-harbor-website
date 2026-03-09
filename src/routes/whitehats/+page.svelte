@@ -3,6 +3,7 @@
     import ChainIcon from "$lib/components/chain-icon.svelte";
     import LockIcon from "$lib/images/database/lock.png";
     import MoneyIcon from "$lib/images/database/money.png";
+    import HeroSvg from "$lib/images/database/hero.svg";
     import { parse } from "yaml";
     import RescueDetailsDropdown from "$lib/components/rescue-details-dropdown.svelte";
 
@@ -49,6 +50,7 @@
 <div class="pt-4 mt-2"></div>
 
 <div class="hero mt-6 py-5">
+    <img src={HeroSvg} class="hero-bg" alt="" aria-hidden="true" />
     <div class="container d-flex flex-column align-items-center text-center">
         <div>
             <h2 class="mb-4">Whitehat Rescues</h2>
@@ -135,27 +137,20 @@
                         >
                             <th scope="row" class="p-3 whitehat-column">
                                 {#if hasDetails}
-                                    <button
-                                        class="btn btn-link p-0"
-                                        type="button"
-                                        onclick={() => {
-                                            const childrenRows =
-                                                document.querySelectorAll<HTMLElement>(
-                                                    `.child-of-${rescueId}`,
-                                                );
-                                            childrenRows.forEach((row) => {
-                                                row.style.display =
-                                                    row.style.display === "none"
-                                                        ? ""
-                                                        : "none";
-                                            });
-                                        }}
+                                    <input
+                                        type="checkbox"
+                                        id={rescueId}
+                                        class="rescue-toggle"
+                                    />
+                                    <label
+                                        for={rescueId}
+                                        class="rescue-toggle-label"
                                     >
                                         <span
                                             class="down material-symbols-outlined"
                                             >keyboard_arrow_down</span
                                         >
-                                    </button>
+                                    </label>
                                 {/if}
                                 <p>{rescue.whitehat}</p>
                             </th>
@@ -178,7 +173,7 @@
                             </td>
                         </tr>
                         {#if hasDetails}
-                            <RescueDetailsDropdown {rescue} {rescueId} />
+                            <RescueDetailsDropdown {rescue} />
                         {/if}
                     {/each}
                 </tbody>
@@ -207,9 +202,24 @@
 
 <style>
     .hero {
-        background: url("$lib/images/database/hero.svg") center;
-        background-size: cover;
+        position: relative;
         color: white;
+        overflow: hidden;
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
 
         .card {
             position: relative;
@@ -270,12 +280,22 @@
                     position: relative;
                     padding-left: 2.5rem !important;
 
-                    button {
+                    .rescue-toggle {
+                        display: none;
+                    }
+
+                    .rescue-toggle-label {
+                        cursor: pointer;
                         color: var(--text-secondary);
                         position: absolute;
                         top: 50%;
                         left: 0.5rem;
                         transform: translateY(-50%);
+
+                        .down {
+                            display: block;
+                            transition: transform 0.2s ease;
+                        }
                     }
                 }
 
@@ -293,5 +313,22 @@
                 }
             }
         }
+    }
+
+    /* Pure CSS toggle — no JavaScript required */
+
+    /* Hide detail rows by default */
+    :global(tr.rescue-details) {
+        display: none;
+    }
+
+    /* Show detail row when the preceding main row contains a checked toggle */
+    tr:has(.rescue-toggle:checked) + :global(tr.rescue-details) {
+        display: table-row;
+    }
+
+    /* Rotate arrow when open */
+    tr:has(.rescue-toggle:checked) .rescue-toggle-label .down {
+        transform: rotate(180deg);
     }
 </style>

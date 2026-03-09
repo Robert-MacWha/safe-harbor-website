@@ -13,13 +13,12 @@
             recovery_transactions: string[];
             safe_harbor: boolean;
         };
-        rescueId: string;
     }
 
-    let { rescue, rescueId }: Props = $props();
+    let { rescue }: Props = $props();
 </script>
 
-<tr class="child-of-{rescueId}" style="display: none;">
+<tr class="rescue-details">
     <td colspan="6" class="p-3">
         {#if rescue.report}
             <div class="section mb-3">

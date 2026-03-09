@@ -11,11 +11,9 @@ async function getProtocolsFirestore(): Promise<Protocol[]> {
         return doc.data() as Protocol;
     });
 
-    // Get safe harbor data for all agreements
-    for (let i = 0; i < protocols.length; i++) {
+    // Get safe harbor data for all agreements in parallel
+    await Promise.all(protocols.map(async (protocol, i) => {
         try {
-            const protocol = protocols[i];
-
             if (protocol.safeHarborAgreement?.path) {
                 const safeHarborRef = doc(db, protocol.safeHarborAgreement.path);
                 const safeHarborSnapshot = await getDoc(safeHarborRef);
@@ -24,10 +22,10 @@ async function getProtocolsFirestore(): Promise<Protocol[]> {
                     protocols[i].safeHarborContent = safeHarborSnapshot.data() as SafeHarborAgreement;
                 }
             }
-        } catch (error) {
-            console.warn(`Error fetching SafeHarbourAgreement err=${error}`);
+        } catch (e) {
+            console.warn(`Error fetching SafeHarborAgreement: ${e}`);
         }
-    }
+    }));
 
     protocols = protocols.filter((protocol) => protocol.safeHarborContent !== undefined);
 

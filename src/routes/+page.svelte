@@ -6,6 +6,19 @@
     import { PrettyCurrency } from "$lib/currency";
 
     let { data } = $props();
+
+    type SortCol = 'name' | 'tvl' | 'category' | 'kyc';
+    let sortCol = $state<SortCol | null>(null);
+    let sortDir = $state<'asc' | 'desc'>('asc');
+
+    function setSort(col: SortCol) {
+        if (sortCol === col) {
+            sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+            sortCol = col;
+            sortDir = 'asc';
+        }
+    }
 </script>
 
 <svelte:head>
@@ -73,6 +86,16 @@
         </div>
     </div>
 {:then protocols}
+    {@const sorted = sortCol === null ? protocols : [...protocols].sort((a, b) => {
+        let av: string | number, bv: string | number;
+        if (sortCol === 'name')          { av = a.name;           bv = b.name; }
+        else if (sortCol === 'tvl')      { av = a.tvl;            bv = b.tvl; }
+        else if (sortCol === 'category') { av = a.category ?? '';  bv = b.category ?? ''; }
+        else                             { av = a.safeHarborContent.agreementDetails?.bountyTerms?.identity ?? ''; bv = b.safeHarborContent.agreementDetails?.bountyTerms?.identity ?? ''; }
+        if (av < bv) return sortDir === 'asc' ? -1 : 1;
+        if (av > bv) return sortDir === 'asc' ? 1 : -1;
+        return 0;
+    })}
     {@const scopedTVL = protocols.reduce((sum, p) => sum + p.tvl, 0)}
 
     <div class="hero mt-6 py-5">
@@ -136,26 +159,26 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th scope="col" class="p-3"
-                                    ><p class="mb-0">Protocol Name</p></th
+                                <th scope="col" class="p-3 sort-col" onclick={() => setSort('name')}
+                                    ><p class="mb-0">Protocol Name <span class="sort-icon">{sortCol === 'name' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅'}</span></p></th
                                 >
-                                <th scope="col" class="p-3"
-                                    ><p class="mb-0">TVL</p></th
+                                <th scope="col" class="p-3 sort-col" onclick={() => setSort('tvl')}
+                                    ><p class="mb-0">TVL <span class="sort-icon">{sortCol === 'tvl' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅'}</span></p></th
                                 >
                                 <th scope="col" class="p-3"
                                     ><p class="mb-0">Chain(s)</p></th
                                 >
-                                <th scope="col" class="p-3"
-                                    ><p class="mb-0">Category</p></th
+                                <th scope="col" class="p-3 sort-col" onclick={() => setSort('category')}
+                                    ><p class="mb-0">Category <span class="sort-icon">{sortCol === 'category' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅'}</span></p></th
                                 >
-                                <th scope="col" class="p-3"
-                                    ><p class="mb-0">KYC</p></th
+                                <th scope="col" class="p-3 sort-col" onclick={() => setSort('kyc')}
+                                    ><p class="mb-0">KYC <span class="sort-icon">{sortCol === 'kyc' ? (sortDir === 'asc' ? '↑' : '↓') : '⇅'}</span></p></th
                                 >
                             </tr>
                         </thead>
 
                         <tbody>
-                            {#each protocols as protocol}
+                            {#each sorted as protocol}
                                 <tr
                                     data-aos="fade-up"
                                     data-aos-anchor-placement="top-bottom"
@@ -327,6 +350,10 @@
             }
         }
     }
+
+    .sort-col { cursor: pointer; user-select: none; }
+    .sort-icon { opacity: 0.5; font-size: 0.85em; }
+    th.sort-col:hover .sort-icon { opacity: 1; }
 
     .placeholder-row {
         height: 1em;

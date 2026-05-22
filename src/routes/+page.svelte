@@ -148,6 +148,9 @@
                                 <th scope="col" class="p-3"
                                     ><p class="mb-0">Category</p></th
                                 >
+                                <th scope="col" class="p-3"
+                                    ><p class="mb-0">KYC</p></th
+                                >
                             </tr>
                         </thead>
 
@@ -206,6 +209,11 @@
                                             {protocol.category
                                                 ? protocol.category
                                                 : ""}
+                                        </p></td
+                                    >
+                                    <td class="p-3"
+                                        ><p>
+                                            {protocol.safeHarborContent.agreementDetails?.bountyTerms?.identity ?? ""}
                                         </p></td
                                     >
                                 </tr>

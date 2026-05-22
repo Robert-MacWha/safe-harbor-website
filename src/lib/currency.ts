@@ -6,7 +6,7 @@ export function PrettyCurrency(tvl: number) {
     } else if (tvl >= 1e3) {
         return stripTrailingZeros((tvl / 1e3).toFixed(1)) + "K";
     } else {
-        return tvl.toString();
+        return stripTrailingZeros(tvl.toFixed(1));
     }
 }
 

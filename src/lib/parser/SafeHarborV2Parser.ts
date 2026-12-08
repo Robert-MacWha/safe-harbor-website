@@ -1,303 +1,147 @@
-import type { AgreementDetailsV2, ChildContractScope, IdentityRequirements } from '../firebase/types/agreementDetailsV2';
-import { createDefaultAgreementDetails } from '../firebase/agreementDetailsV2Utils';
+import type { Account, ChildContractScope, IdentityRequirements } from '../firebase/types/agreementDetailsV2';
+import { isAgreementUri, type AgreementForm } from '../firebase/agreementDetailsV2Utils';
 
-export interface ParseResult {
-    success: boolean;
-    data?: AgreementDetailsV2;
-    errors: string[];
+const fieldNames = ['Protocol Name', 'Agreement URI', 'Percentage', 'Cap (USD)', 'Aggregate Cap (USD)',
+    'Identity', 'Retainable', 'Diligence Requirements'] as const;
+type Field = typeof fieldNames[number];
+const scopes = new Map<string, ChildContractScope>([
+    ['none', 'None'], ['existing only', 'ExistingOnly'], ['existingonly', 'ExistingOnly'],
+    ['all', 'All'], ['future only', 'FutureOnly'], ['futureonly', 'FutureOnly']
+]);
+const identities = new Map<string, IdentityRequirements>([
+    ['anonymous', 'Anonymous'], ['pseudonymous', 'Pseudonymous'], ['named', 'Named']
+]);
+const tableHeaders = {
+    contact: ['name', 'contact'],
+    recovery: ['chain', 'asset recovery address'],
+    scope: ['chain', 'name', 'address', 'child contract scope']
+};
+
+function tableCells(line: string) {
+    const cells = line.trim().split(/(?<=(?:^|[^\\])(?:\\\\)*)\|/);
+    if (cells.length > 1 && cells[0] === '') cells.shift();
+    if (cells.length > 1 && cells.at(-1) === '') cells.pop();
+    return cells.map(cell => cell.trim().replaceAll('\\|', '|'));
+}
+
+function tableSeparator(line: string) {
+    const cells = tableCells(line);
+    return cells.length > 1 && cells.every(cell => /^:?-{3,}:?$/.test(cell));
+}
+
+function headerKey(cells: string[]) {
+    return cells.map(cell => cell.toLowerCase()).join('|');
+}
+
+function readTable(lines: string[], header: string[]) {
+    const positions = lines.flatMap((line, index) =>
+        headerKey(tableCells(line)) === header.join('|') ? [index] : []);
+    if (positions.length !== 1) throw new Error(`Provide one Markdown table for ${header.join(', ')}.`);
+
+    const start = positions[0];
+    if (!tableSeparator(lines[start + 1] ?? '') || tableCells(lines[start + 1]).length !== header.length) {
+        throw new Error(`Invalid Markdown table separator on line ${start + 2}.`);
+    }
+    const rows: { cells: string[]; lineNumber: number }[] = [];
+    let interrupted = false;
+    for (let index = start + 2; index < lines.length; index++) {
+        const line = lines[index];
+        const cells = tableCells(line);
+        if (Object.values(tableHeaders).some(next => next.join('|') === headerKey(cells))) break;
+        if (cells.length < 2 && !line.trim().startsWith('|') && !line.trim().endsWith('|')) {
+            const sectionBreak = /^\s*(?:$|#{1,6}\s|---\s*$)/.test(line);
+            if ((!interrupted && !sectionBreak) || /^\s*[a-z0-9-]{3,8}:[a-zA-Z0-9_-]{1,32}(?:\s|$)/.test(line)) {
+                throw new Error(`Invalid Markdown table row on line ${index + 1}.`);
+            }
+            interrupted = true;
+            continue;
+        }
+        if (interrupted || cells.length !== header.length) {
+            throw new Error(`Invalid or interrupted Markdown table row on line ${index + 1}.`);
+        }
+        rows.push({ cells, lineNumber: index + 1 });
+    }
+    if (!rows.length) throw new Error(`Provide a nonempty Markdown table on line ${start + 1}.`);
+    return rows;
+}
+
+function readFields(lines: string[]) {
+    const values = new Map<Field, string>();
+    let diligence: string[] | undefined;
+    for (const [index, line] of lines.entries()) {
+        const match = line.trim().match(/^(?:[-*]\s+)?(?:\*\*)?([^:*]+)(?:\*\*)?:(?:\*\*)?\s*(.*)$/);
+        const field = fieldNames.find(name => name.toLowerCase() === match?.[1].trim().toLowerCase());
+        if (field || tableSeparator(lines[index + 1] ?? '') || /^\s*(?:\||#{1,6}\s|---\s*$)/.test(line)) {
+            if (diligence) values.set('Diligence Requirements', diligence.join('\n').trim());
+            diligence = undefined;
+        }
+        if (!field) {
+            diligence?.push(line);
+            continue;
+        }
+        if (values.has(field)) throw new Error(`Provide only one ${field} field.`);
+        if (field === 'Diligence Requirements') diligence = [match![2]];
+        else values.set(field, match![2]);
+    }
+    if (diligence) values.set('Diligence Requirements', diligence.join('\n').trim());
+    return values;
+}
+
+function readNumber(fields: Map<Field, string>, field: Field, percentage = false) {
+    const raw = fields.get(field) ?? '';
+    const pattern = percentage ? /^\d+%?$/ : /^\$?(?:\d+|\d{1,3}(?:,\d{3})+)$/;
+    const value = Number(raw.replace(/[$,%]/g, ''));
+    if (!pattern.test(raw) || !Number.isSafeInteger(value) || (percentage && value > 100)) {
+        throw new Error(`Provide an explicit valid ${field}.`);
+    }
+    return value;
 }
 
 export class SafeHarborV2Parser {
-    static parse(markdownContent: string): ParseResult {
-        const errors: string[] = [];
-        const result = createDefaultAgreementDetails();
-
+    static parse(markdown: string): { success: boolean; data?: AgreementForm; errors: string[] } {
         try {
-            const sections = this.extractSections(markdownContent);
-
-            // Parse all sections with error collection
-            this.parseProtocolDetails(sections.protocolDetails || '', result);
-            this.parseBountyTerms(sections.bountyTerms || '', result);
-            this.parseContactDetails(sections.contactDetails || '', result);
-            this.parseChainsAssets(sections.chainsAssets || '', result);
-            this.parseAccounts(sections.accounts || '', result);
-
-            // Basic validation
-            if (!result.name) {
-                errors.push('Protocol name is required');
+            const lines = markdown.split(/\r?\n/);
+            const fields = readFields(lines);
+            const name = fields.get('Protocol Name');
+            const agreementURI = fields.get('Agreement URI');
+            if (!name || /^\[.*\]$/.test(name)) throw new Error('Provide an explicit Protocol Name.');
+            if (!agreementURI || !isAgreementUri(agreementURI)) throw new Error('Provide an explicit valid Agreement URI.');
+            const bountyPercentage = readNumber(fields, 'Percentage', true);
+            const bountyCapUSD = readNumber(fields, 'Cap (USD)');
+            const aggregateBountyCapUSD = readNumber(fields, 'Aggregate Cap (USD)');
+            const identity = identities.get(fields.get('Identity')?.toLowerCase() ?? '');
+            const retainable = fields.get('Retainable')?.toLowerCase() ?? '';
+            if (!identity) throw new Error('Provide Anonymous, Pseudonymous or Named as Identity.');
+            if (!/^(yes|no|true|false)$/.test(retainable)) throw new Error('Provide Yes or No as Retainable.');
+            const diligenceRequirements = fields.get('Diligence Requirements');
+            if (diligenceRequirements === undefined || /^\[.*\]$/.test(diligenceRequirements)) {
+                throw new Error('Provide Diligence Requirements explicitly. The field can be empty.');
             }
 
-            return {
-                success: errors.length === 0,
-                data: result,
-                errors
-            };
+            const contact = readTable(lines, tableHeaders.contact).map(({ cells: [name, contact], lineNumber }) => {
+                if (!name || !contact) throw new Error(`Provide a name and contact value on line ${lineNumber}.`);
+                return { name, contact };
+            });
+            const chains = readTable(lines, tableHeaders.recovery).map(({ cells: [caip2ChainId, assetRecoveryAddress], lineNumber }) => {
+                if (!caip2ChainId || !assetRecoveryAddress) throw new Error(`Provide a chain and recovery address on line ${lineNumber}.`);
+                return { caip2ChainId, assetRecoveryAddress, accounts: [] as Account[] };
+            });
+            for (const { cells: [chainId, name, address, child], lineNumber } of readTable(lines, tableHeaders.scope)) {
+                const matching = chains.filter(chain => chain.caip2ChainId === chainId);
+                const childContractScope = scopes.get(child.toLowerCase().replace(/\s+/g, ' '));
+                if (matching.length !== 1 || !address || !childContractScope) {
+                    throw new Error(`Check the chain, address and child contract scope on line ${lineNumber}.`);
+                }
+                matching[0].accounts.push({ name, address, childContractScope, children: [] });
+            }
+            if (chains.some(chain => !chain.accounts.length)) throw new Error('Every chain requires a scope account.');
+
+            return { success: true, errors: [], data: { name, contact, chains, agreementURI, bountyTerms: {
+                bountyPercentage, bountyCapUSD, aggregateBountyCapUSD, identity, diligenceRequirements,
+                retainable: retainable === 'yes' || retainable === 'true'
+            } } };
         } catch (error) {
-            return {
-                success: false,
-                errors: [`Parsing failed: ${error instanceof Error ? error.message : 'Unknown error'}`]
-            };
+            return { success: false, errors: [error instanceof Error ? error.message : 'Could not read agreement terms.'] };
         }
-    }
-
-    private static extractSections(content: string): Record<string, string> {
-        const sections: Record<string, string> = {};
-
-        // Remove italic text first to avoid interference
-        const cleanContent = this.removeItalicText(content);
-        const lines = cleanContent.split('\n');
-
-        // Find sections based on table headers or specific patterns
-        let currentSection = '';
-        let sectionContent: string[] = [];
-
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i].trim();
-
-            // Check for Protocol Name pattern (Protocol Details section)
-            if (line.includes('Protocol Name:')) {
-                if (currentSection) {
-                    sections[currentSection] = sectionContent.join('\n');
-                }
-                currentSection = 'protocolDetails';
-                sectionContent = [line];
-                continue;
-            }
-
-            // Check for bounty terms patterns
-            if (line.includes('Percentage:') || line.includes('Cap (USD):')) {
-                if (currentSection !== 'bountyTerms') {
-                    if (currentSection) {
-                        sections[currentSection] = sectionContent.join('\n');
-                    }
-                    currentSection = 'bountyTerms';
-                    sectionContent = [];
-                }
-                sectionContent.push(line);
-                continue;
-            }
-
-            // Check for Contact table header
-            if (line.includes('Name') && line.includes('Contact') && line.includes('|')) {
-                if (currentSection) {
-                    sections[currentSection] = sectionContent.join('\n');
-                }
-                currentSection = 'contactDetails';
-                sectionContent = [line];
-                continue;
-            }
-
-            // Check for Chain/Asset Recovery table header
-            if (line.includes('Chain') && line.includes('Asset Recovery Address') && line.includes('|')) {
-                if (currentSection) {
-                    sections[currentSection] = sectionContent.join('\n');
-                }
-                currentSection = 'chainsAssets';
-                sectionContent = [line];
-                continue;
-            }
-
-            // Check for Accounts table header (looking for Chain, Name, Address pattern)
-            if (line.includes('Chain') && line.includes('Name') && line.includes('Address') && line.includes('|')) {
-                if (currentSection) {
-                    sections[currentSection] = sectionContent.join('\n');
-                }
-                currentSection = 'accounts';
-                sectionContent = [line];
-                continue;
-            }
-
-            // Add line to current section if we're in one
-            if (currentSection) {
-                sectionContent.push(line);
-            }
-        }
-
-        // Don't forget the last section
-        if (currentSection) {
-            sections[currentSection] = sectionContent.join('\n');
-        }
-
-        return sections;
-    }
-
-    private static parseProtocolDetails(content: string, result: AgreementDetailsV2): void {
-        const protocolNameMatch = content.match(/Protocol Name:\s*(.+?)(?:\n|$)/i);
-        if (protocolNameMatch) {
-            const cleanName = this.cleanValue(protocolNameMatch[1]);
-            result.name = cleanName || '';
-        }
-
-        // Owner address is handled separately in the form, not part of AgreementDetailsV2
-    }
-
-    private static parseBountyTerms(content: string, result: AgreementDetailsV2): void {
-        // Parse numeric values with currency cleaning
-        const percentage = this.extractNumericValue(content, /Percentage:\s*(.+?)(?:\n|$)/i);
-        if (percentage !== null) result.bountyTerms.bountyPercentage = percentage;
-
-        const cap = this.extractNumericValue(content, /Cap \(USD\):\s*(.+?)(?:\n|$)/i, true);
-        if (cap !== null) result.bountyTerms.bountyCapUSD = cap;
-
-        const aggregateCap = this.extractNumericValue(content, /Aggregate Cap \(USD\):\s*(.+?)(?:\n|$)/i, true);
-        if (aggregateCap !== null) result.bountyTerms.aggregateBountyCapUSD = aggregateCap;
-
-        // Parse boolean value
-        const retainableValue = this.extractStringValue(content, /Retainable:\s*(.+?)(?:\n|$)/i);
-        if (retainableValue) {
-            result.bountyTerms.retainable = ['yes', 'true'].includes(retainableValue.toLowerCase());
-        }
-
-        // Parse identity
-        const identity = this.extractStringValue(content, /Identity:\s*(.+?)(?:\n|$)/i);
-        if (identity && this.isValidIdentity(identity)) {
-            result.bountyTerms.identity = identity as IdentityRequirements;
-        }
-
-        // Parse diligence requirements
-        const diligence = this.extractStringValue(content, /Diligence Requirements:\s*(.+?)(?:\n|$)/i);
-        if (diligence) result.bountyTerms.diligenceRequirements = diligence;
-    }
-
-    private static parseContactDetails(content: string, result: AgreementDetailsV2): void {
-        const table = this.parseTable(content);
-        result.contact = table
-            .filter(row => this.cleanValue(row[0] || '') && this.cleanValue(row[1] || ''))
-            .map(row => ({
-                name: this.cleanValue(row[0]),
-                contact: this.cleanValue(row[1])
-            }));
-    }
-
-    private static parseChainsAssets(content: string, result: AgreementDetailsV2): void {
-        const table = this.parseTable(content);
-        result.chains = table
-            .filter(row => this.cleanValue(row[0] || '') && this.cleanValue(row[1] || ''))
-            .map(row => ({
-                caip2ChainId: this.cleanValue(row[0]),
-                assetRecoveryAddress: this.cleanValue(row[1]),
-                accounts: [] // Will be populated by parseAccounts
-            }));
-    }
-
-    private static parseAccounts(content: string, result: AgreementDetailsV2): void {
-        const table = this.parseTable(content);
-        if (table.length > 0) {
-            table
-                .filter(row => {
-                    const chainId = this.cleanValue(row[0] || '');
-                    const address = this.cleanValue(row[2] || '');
-                    return chainId && address;
-                })
-                .forEach(row => {
-                    const chainId = this.cleanValue(row[0]);
-                    const accountName = this.cleanValue(row[1] || '');
-                    const address = this.cleanValue(row[2]);
-                    const childScope = row.length >= 4 ? this.parseChildContractScope(this.cleanValue(row[3] || '')) : 'None';
-
-                    // Find the matching chain
-                    const chain = result.chains.find(c => c.caip2ChainId === chainId);
-                    if (chain) {
-                        chain.accounts.push({
-                            name: accountName,
-                            address: address,
-                            childContractScope: childScope,
-                            children: []
-                        });
-                    } else {
-                        // Create chain if it doesn't exist
-                        result.chains.push({
-                            caip2ChainId: chainId,
-                            assetRecoveryAddress: '', // Will need to be filled manually
-                            accounts: [{
-                                name: accountName,
-                                address: address,
-                                childContractScope: childScope,
-                                children: []
-                            }]
-                        });
-                    }
-                });
-        }
-    }
-
-    private static parseTable(content: string): string[][] {
-        const lines = content.split('\n').map(line => line.trim());
-        const tableRows: string[][] = [];
-        let foundFirstRow = false;
-
-        for (const line of lines) {
-            if (line.includes('|') && !line.includes('---')) {
-                const cells = line.split('|').map(cell => cell.trim()).filter(cell => cell !== '');
-                if (cells.length > 0) {
-                    // Skip the first row (header)
-                    if (!foundFirstRow) {
-                        foundFirstRow = true;
-                        continue;
-                    }
-                    tableRows.push(cells);
-                }
-            }
-        }
-
-        return tableRows;
-    }
-
-    private static parseChildContractScope(value: string): ChildContractScope {
-        const SCOPE_MAP: Record<string, ChildContractScope> = {
-            'none': 'None',
-            'existingonly': 'ExistingOnly',
-            'futureonly': 'FutureOnly',
-            'all': 'All'
-        };
-
-        const cleanValue = value.toLowerCase().replace(/[\[\]]/g, '');
-
-        for (const [key, scope] of Object.entries(SCOPE_MAP)) {
-            if (cleanValue.includes(key)) return scope;
-        }
-
-        return 'None'; // Default fallback
-    }
-
-    private static isValidIdentity(identity: string): boolean {
-        const validIdentities: IdentityRequirements[] = ['Anonymous', 'Pseudonymous', 'Named'];
-        return validIdentities.includes(identity as IdentityRequirements);
-    }
-
-    private static removeItalicText(content: string): string {
-        // Remove lines containing italic formatting
-        const ITALIC_REGEX = /(?<!\*)\*(?!\*).*?\*(?!\*)/; // *text* (not **text**)
-        const BOLD_ITALIC_REGEX = /\*\*\*.*?\*\*\*/; // ***text***
-
-        return content.split('\n').filter(line => {
-            return !ITALIC_REGEX.test(line) && !BOLD_ITALIC_REGEX.test(line);
-        }).join('\n');
-    }
-
-    private static extractStringValue(content: string, regex: RegExp): string | null {
-        const match = content.match(regex);
-        if (!match) return null;
-
-        const cleaned = this.cleanValue(match[1]);
-        return cleaned || null;
-    }
-
-    private static extractNumericValue(content: string, regex: RegExp, removeCurrency = false): number | null {
-        const stringValue = this.extractStringValue(content, regex);
-        if (!stringValue) return null;
-
-        const cleanedValue = removeCurrency ? stringValue.replace(/[$,]/g, '') : stringValue;
-        const number = parseFloat(cleanedValue);
-        return isNaN(number) ? null : number;
-    }
-
-    private static cleanValue(value: string): string {
-        const cleaned = value.trim();
-        // If the value is just brackets with placeholder text, return empty string
-        if (cleaned.match(/^\[.*\]$/) || cleaned === '') {
-            return '';
-        }
-        return cleaned;
     }
 }

@@ -2,7 +2,7 @@ import type { ChainID } from "./firebase/types/chain";
 
 export interface Chain {
     Name: string;
-    ID: number;
+    ID?: number;
     Caip2ID?: string | undefined;
     Icon: string;
     Scan: string;
@@ -74,6 +74,14 @@ export const Chains: Chain[] = [
         Scan: "https://tronscan.io",
         TXScan: "https://tronscan.io/#/transaction/{tx}",
         AddressScan: "https://tronscan.io/#/address/{address}",
+    },
+    {
+        Name: "Sui Mainnet",
+        Caip2ID: "sui:mainnet",
+        Icon: "https://icons.llamao.fi/icons/chains/rsz_sui.jpg?w=48&h=48",
+        Scan: "https://suiscan.xyz/mainnet",
+        TXScan: "https://suiscan.xyz/mainnet/tx/{tx}",
+        AddressScan: "https://suiscan.xyz/mainnet/account/{address}",
     },
     {
         Name: "Solana",
@@ -409,7 +417,7 @@ export function GetChain(id: ChainID): Chain | undefined {
     return undefined;
 }
 
-function GetChainByID(id: number): Chain | undefined {
+export function GetChainByID(id: number): Chain | undefined {
     return Chains.find((chain) => chain.ID == id);
 }
 
@@ -419,7 +427,6 @@ function GetChainByCaip(caip: string): Chain | undefined {
         return chain;
     }
 
-    // If the caip2ID is not found, check if it starts with "eip155:"
     if (caip.startsWith("eip155:")) {
         const chainID = parseInt(caip.split(":")[1]);
         return GetChainByID(chainID);

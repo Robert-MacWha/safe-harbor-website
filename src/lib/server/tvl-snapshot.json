@@ -1,0 +1,151 @@
+{
+  "as_of": "2026-12-08T04:10:16Z",
+  "observations": {
+    "1inch-swap": {
+      "slug": "1inch-swap",
+      "usd": 1879422.9960498787
+    },
+    "aave": {
+      "slug": "aave",
+      "usd": 13700286862.191525
+    },
+    "accountable": {
+      "slug": "accountable",
+      "usd": 2929372.3532297174
+    },
+    "alchemix": {
+      "slug": "alchemix",
+      "usd": 28105223.88003576
+    },
+    "balancer": {
+      "slug": "balancer",
+      "usd": 18335690.84398386
+    },
+    "bondi-finance": {
+      "slug": "bondi-finance",
+      "usd": null
+    },
+    "boros": {
+      "slug": "boros",
+      "usd": 4115288.312033642
+    },
+    "cetus": {
+      "slug": "cetus",
+      "usd": 15236797.678981267
+    },
+    "cove-protocol": {
+      "slug": "cove-protocol",
+      "usd": 264.1570235651709
+    },
+    "ens": {
+      "slug": "ens",
+      "usd": 0.0
+    },
+    "ensuro": {
+      "slug": "ensuro",
+      "usd": 2495761.975935425
+    },
+    "euler": {
+      "slug": "euler",
+      "usd": 173756290.72804523
+    },
+    "flying-tulip": {
+      "slug": "flying-tulip",
+      "usd": 11779465.0
+    },
+    "immunefi": {
+      "slug": "immunefi",
+      "usd": null
+    },
+    "inverse-finance": {
+      "slug": "inverse-finance",
+      "usd": 15153436.710021986
+    },
+    "kleidi": {
+      "slug": "kleidi",
+      "usd": null
+    },
+    "lazy-summer-protocol": {
+      "slug": "lazy-summer-protocol",
+      "usd": 1439.1223811686639
+    },
+    "lido": {
+      "slug": "lido",
+      "usd": 13871408863.108528
+    },
+    "makina": {
+      "slug": "makina",
+      "usd": 35100132.61361382
+    },
+    "monolith-market": {
+      "slug": "monolith-market",
+      "usd": 10110171.82556623
+    },
+    "navi": {
+      "slug": "navi-protocol",
+      "usd": 70120768.50751
+    },
+    "origin-protocol": {
+      "slug": "origin-protocol",
+      "usd": 46836443.99851
+    },
+    "pancakeswap": {
+      "slug": "pancakeswap",
+      "usd": 1637283838.323894
+    },
+    "pareto-credit": {
+      "slug": "pareto-credit",
+      "usd": 164244.74329471588
+    },
+    "pendle": {
+      "slug": "pendle",
+      "usd": 692869627.9537213
+    },
+    "polymarket": {
+      "slug": "polymarket",
+      "usd": 382024695.3214504
+    },
+    "quickswap": {
+      "slug": "quickswap",
+      "usd": 56014533.92438586
+    },
+    "reserve-protocol": {
+      "slug": "reserve-protocol",
+      "usd": 37589250.35584945
+    },
+    "rheo": {
+      "slug": "rheo",
+      "usd": 10109.118156419083
+    },
+    "sandclock": {
+      "slug": "sandclock",
+      "usd": 18875.82196552809
+    },
+    "silo-finance": {
+      "slug": "silo-finance",
+      "usd": 5922132.176664412
+    },
+    "singularity": {
+      "slug": "singularity",
+      "usd": null
+    },
+    "sky": {
+      "slug": "sky",
+      "usd": 4084740027.3180213
+    },
+    "uniswap": {
+      "slug": "uniswap",
+      "usd": 2592922451.166562
+    },
+    "zksync-era-txbridge": {
+      "slug": "zksync-era-txbridge",
+      "usd": 74128047.00145076
+    }
+  },
+  "double_count_exclusions": {
+    "boros": {
+      "included_in": "pendle",
+      "evidence_url": "https://api.llama.fi/protocol/pendle"
+    }
+  }
+}

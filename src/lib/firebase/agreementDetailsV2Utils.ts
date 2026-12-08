@@ -1,71 +1,40 @@
 import type { AgreementDetailsV2, Account, Chain, BountyTerms, Contact, ChildContractScope, IdentityRequirements } from './types/agreementDetailsV2';
 
-export function validateAgreementDetailsV2(details: AgreementDetailsV2): string[] {
-	const errors: string[] = [];
+export const v3AgreementCid = 'bafkreiernns2f4nv2uzvwtzjc2jboyivsu2mixz33y3xo7cvtllsuao6jy';
+const ipfsViewer = 'https://ipfs.filebase.io/ipfs/';
+export const v3AgreementPdf = `${ipfsViewer}${v3AgreementCid}`;
 
-	if (!details.name.trim()) {
-		errors.push('Protocol name is required');
-	}
+export function agreementViewer(value?: string) {
+    if (!value) return undefined;
+    const uri = value.trim();
+    const native = uri.match(/^ipfs:\/\/(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]+)([/?#][^\s\\]*)?$/);
+    if (native) {
+        const root = `${ipfsViewer}${native[1]}`;
+        const url = new URL(`${root}${native[2] ?? ''}`);
+        return url.pathname === `/ipfs/${native[1]}` || url.pathname.startsWith(`/ipfs/${native[1]}/`)
+            ? url.href : undefined;
+    }
+    try {
+        const url = new URL(uri);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return undefined;
+        if (url.hostname === `${v3AgreementCid}.ipfs.w3s.link`) {
+            return `${v3AgreementPdf}${url.pathname}${url.search}${url.hash}`;
+        }
+        return url.href;
+    } catch {
+        return undefined;
+    }
+}
 
-	if (
-		details.contact.length === 0 ||
-		!details.contact.some((c) => c.name.trim() && c.contact.trim())
-	) {
-		errors.push('At least one valid contact with both name and contact information is required');
-	}
-
-	if (details.chains.length === 0) {
-		errors.push('At least one chain is required');
-	}
-
-	for (let i = 0; i < details.chains.length; i++) {
-		const chain = details.chains[i];
-		if (!chain.assetRecoveryAddress.trim()) {
-			errors.push(`Asset recovery address is required for chain ${i + 1}`);
-		}
-		if (!chain.caip2ChainId.trim()) {
-			errors.push(`Chain ID is required for chain ${i + 1}`);
-		}
-		if (chain.accounts.length === 0 || !chain.accounts.some((a) => a.address.trim())) {
-			errors.push(`At least one valid account address is required for chain ${i + 1}`);
-		}
-	}
-
-	// Bounty terms validation
-	const { bountyCapUSD, aggregateBountyCapUSD, retainable, bountyPercentage } = details.bountyTerms;
-
-	if (bountyPercentage < 0.1 || bountyPercentage > 100) {
-		errors.push('Bounty percentage must be between 0.1% and 100%');
-	}
-
-	if (bountyCapUSD < 1) {
-		errors.push('Bounty cap must be at least $1');
-	}
-
-	if (retainable && aggregateBountyCapUSD > 0) {
-		errors.push('Aggregate cap must be zero when retainable is set to yes');
-	}
-
-	if (!retainable && aggregateBountyCapUSD > 0 && aggregateBountyCapUSD <= bountyCapUSD) {
-		errors.push('Aggregate cap must be higher than cap');
-	}
-
-	// Address format validation (basic check)
-	for (let i = 0; i < details.chains.length; i++) {
-		const chain = details.chains[i];
-		if (chain.assetRecoveryAddress && !chain.assetRecoveryAddress.match(/^0x[a-fA-F0-9]{40}$/)) {
-			errors.push(`Invalid asset recovery address format for chain ${i + 1} (must be 42-character hex string starting with 0x)`);
-		}
-
-		for (let j = 0; j < chain.accounts.length; j++) {
-			const account = chain.accounts[j];
-			if (account.address && !account.address.match(/^0x[a-fA-F0-9]{40}$/)) {
-				errors.push(`Invalid account address format for chain ${i + 1}, account ${j + 1} (must be 42-character hex string starting with 0x)`);
-			}
-		}
-	}
-
-	return errors;
+export function isAgreementUri(value: string) {
+    const uri = value.trim();
+    if (/^data:[^,]+;base64,[a-z0-9+/]+={0,2}$/i.test(uri)) return true;
+    if (!/^(https?:\/\/|ipfs:\/\/|ar:\/\/)[^\s]+$/i.test(uri)) return false;
+    try {
+        return Boolean(new URL(uri).hostname);
+    } catch {
+        return false;
+    }
 }
 
 function childContractScopeToNumber(scope: ChildContractScope): number {
@@ -96,81 +65,74 @@ function identityToNumber(identity: IdentityRequirements): number {
 	}
 }
 
+export function toV3Agreement(details: AgreementDetailsV2) {
+    return {
+        protocolName: details.name.trim(),
+        contactDetails: details.contact.map(({ name, contact }) => ({ name: name.trim(), contact: contact.trim() })),
+        chains: details.chains.map(chain => ({
+            assetRecoveryAddress: chain.assetRecoveryAddress.trim(),
+            accounts: chain.accounts.map(account => ({
+                accountAddress: account.address.trim(),
+                childContractScope: childContractScopeToNumber(account.childContractScope),
+            })),
+            caip2ChainId: chain.caip2ChainId.trim()
+        })),
+        bountyTerms: {
+            ...details.bountyTerms,
+            aggregateBountyCapUSD: details.bountyTerms.aggregateBountyCapUSD ?? 0,
+            identity: identityToNumber(details.bountyTerms.identity)
+        },
+        agreementURI: details.agreementURI.trim()
+    };
+}
+
 export function generateAgreementJSON(details: AgreementDetailsV2): string {
-	const json = {
-		agreementURI: details.agreementURI,
-		bountyTerms: {
-			aggregateBountyCapUSD: details.bountyTerms.aggregateBountyCapUSD,
-			bountyCapUSD: details.bountyTerms.bountyCapUSD,
-			bountyPercentage: details.bountyTerms.bountyPercentage,
-			diligenceRequirements: details.bountyTerms.diligenceRequirements,
-			identity: identityToNumber(details.bountyTerms.identity),
-			retainable: details.bountyTerms.retainable
-		},
-		chains: details.chains.map((chain) => ({
-			accounts: chain.accounts.map((account) => ({
-				accountAddress: account.address,
-				childContractScope: childContractScopeToNumber(account.childContractScope),
-			})),
-			assetRecoveryAddress: chain.assetRecoveryAddress,
-			id: chain.caip2ChainId,
-		})),
-		contact: details.contact.map((contact) => ({
-			contact: contact.contact,
-			name: contact.name,
-		})),
-		protocolName: details.name,
-	}
-	return JSON.stringify(json, null, 4);
+    return JSON.stringify(toV3Agreement(details), null, 4);
 }
 
 export function generateAgreementTuple(details: AgreementDetailsV2): string {
-	const protocolName = details.name;
-
-	const contacts = details.contact.map((contact) => [contact.contact, contact.name]);
-	const chains = details.chains.map((chain) => {
-		const chainId = chain.caip2ChainId;
-
-		const accounts = chain.accounts.map((account) => {
-			let childScopeNumber = childContractScopeToNumber(account.childContractScope);
-			return [account.address, childScopeNumber];
-		});
-
-		return [chain.assetRecoveryAddress, accounts, chainId];
-	});
-
-	let identity = identityToNumber(details.bountyTerms.identity);
-	const bountyTerms = [
-		details.bountyTerms.bountyPercentage,
-		details.bountyTerms.bountyCapUSD,
-		details.bountyTerms.retainable,
-		identity,
-		details.bountyTerms.diligenceRequirements,
-		details.bountyTerms.aggregateBountyCapUSD
-	];
-
-	const agreementURI = details.agreementURI;
-
-	const tuple = [protocolName, contacts, chains, bountyTerms, agreementURI];
-
-	return JSON.stringify(tuple, null, 4);
+    const { protocolName, contactDetails, chains, bountyTerms, agreementURI } = toV3Agreement(details);
+    return JSON.stringify([
+        protocolName,
+        contactDetails.map(({ name, contact }) => [name, contact]),
+        chains.map(chain => [
+            chain.assetRecoveryAddress,
+            chain.accounts.map(account => [account.accountAddress, account.childContractScope]),
+            chain.caip2ChainId
+        ]),
+        [
+            bountyTerms.bountyPercentage,
+            bountyTerms.bountyCapUSD,
+            bountyTerms.retainable,
+            bountyTerms.identity,
+            bountyTerms.diligenceRequirements,
+            bountyTerms.aggregateBountyCapUSD
+        ],
+        agreementURI
+    ], null, 4);
 }
 
-// Default factory functions
-export function createDefaultAgreementDetails(): AgreementDetailsV2 {
+export interface AgreementForm extends Omit<AgreementDetailsV2, 'bountyTerms'> {
+    bountyTerms: Omit<BountyTerms, 'bountyCapUSD' | 'bountyPercentage'> & {
+        bountyCapUSD: number | undefined;
+        bountyPercentage: number | undefined;
+    };
+}
+
+export function createDefaultAgreementDetails(): AgreementForm {
 	return {
 		name: '',
 		contact: [createDefaultContact()],
 		chains: [createDefaultChain()],
 		bountyTerms: createDefaultBountyTerms(),
-		agreementURI: 'https://bafybeigvd7z4iemq7vrdcczgyu2afm7egxwrggftiplydc3vdrdmgccwvu.ipfs.w3s.link/The_SEAL_Whitehat_Safe_Harbor_Agremeent_V1_01.pdf'
+		agreementURI: `ipfs://${v3AgreementCid}`
 	};
 }
 
-export function createDefaultBountyTerms(): BountyTerms {
+function createDefaultBountyTerms(): AgreementForm['bountyTerms'] {
 	return {
-		bountyCapUSD: 1_000_000,
-		bountyPercentage: 10,
+		bountyCapUSD: undefined,
+		bountyPercentage: undefined,
 		diligenceRequirements: '',
 		identity: 'Anonymous',
 		retainable: false,

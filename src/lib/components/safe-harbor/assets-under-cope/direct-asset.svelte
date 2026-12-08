@@ -19,7 +19,7 @@
 
     function toggleChildren() {
         const childrenRows = document.querySelectorAll<HTMLElement>(
-            `.child-of-${id}`,
+            `.child-of-${CSS.escape(id)}`,
         );
         childrenRows.forEach((row) => {
             row.style.display = row.style.display === "none" ? "" : "none";
@@ -46,7 +46,7 @@
             {/if}
         </p>
         <p class="address mt-1">
-            <Address {address} {chainID} />
+            <Address {address} {chainID} scope />
         </p>
     </th>
     <td class="p-3">

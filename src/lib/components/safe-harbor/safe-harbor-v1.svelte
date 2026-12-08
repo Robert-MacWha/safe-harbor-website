@@ -15,12 +15,13 @@
     let { protocol, safeHarbor }: Props = $props();
     const chain = GetChain(safeHarbor.registryChainId);
     const bountyTerms = safeHarbor.agreementDetails.bountyTerms;
-    const date = new Date(safeHarbor.createdAt.seconds * 1000);
-    const dateStr = new Intl.DateTimeFormat("en-GB", {
+    const timestamp = safeHarbor.createdAt?.seconds;
+    const dateStr = safeHarbor.registryTransaction && Number.isFinite(timestamp) ? new Intl.DateTimeFormat("en-GB", {
         day: "2-digit",
         month: "long",
         year: "numeric",
-    }).format(date);
+        timeZone: "UTC",
+    }).format(new Date(timestamp * 1000)) : undefined;
 </script>
 
 <div class="pt-6 mt-5"></div>
@@ -52,12 +53,7 @@
         <div class="contact col-12 col-md pb-3">
             <h4 class="mb-4">Contact Details</h4>
             <div class="fw-semibold mb-0">
-                <p>
-                    {@html safeHarbor.agreementDetails.contact.replaceAll(
-                        "\n",
-                        "<br>",
-                    )}
-                </p>
+                <p class="text-break" style="white-space: pre-line">{safeHarbor.agreementDetails.contact}</p>
             </div>
         </div>
     </div>

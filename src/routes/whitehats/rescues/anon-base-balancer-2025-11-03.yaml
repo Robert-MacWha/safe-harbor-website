@@ -1,14 +1,30 @@
-protocol: Balancer
-whitehat: Anon Base Whitehat
+protocol: Balancer V2
+whitehat: "Anon Base Whitehat"
 date: 2025-11-03
+return_date: 2025-11-04
 chain: 8453
-report: "https://forum.balancer.fi/t/rfc-distribution-of-rescued-funds-from-balancer-v2-november-3rd-2025-attacks/6883"
-note: This whitehat was confirmed to operate under SEAL Safe Harbor by members of SEAL911.
-value: 143700
+incident_id: balancer-v2-2025-11-03
+report: https://forum.balancer.fi/t/6883
+note: "Realized underlying amounts credited to Balancer; intermediate pool shares are excluded. Catalog includes five rescue transactions; trace-derived realized totals are from the three completed return transactions and the governance record."
+safe_harbor: true
+classification: confirmed_safe_harbor
+gross_usd: 175635.39
+returned_usd: 175635.39
+bounty_usd: 17563.54
+net_usd: 158071.85
+bounty_method: "paid separately in kind"
 value_tokens:
-  - weETH: 0.062
-  - WETH: 16.969
-  - rETH: 24.240
+  - weETH: "0.062139952624026243"
+  - WETH: "16.969986964242690963"
+  - rETH: "24.240356565725627712"
+returned_tokens:
+  - weETH: "0.062139952624026243"
+  - WETH: "16.969986964242690963"
+  - rETH: "24.240356565725627712"
+bounty_tokens:
+  - weETH: "0.006213995262402624"
+  - WETH: "1.696998696424269096"
+  - rETH: "2.424035656572562771"
 whitehat_transactions:
   - https://basescan.org/tx/0x47c0ecb029135f53301b19a3542709b6d19143684c0ba4e11855be09b34f7747
   - https://basescan.org/tx/0xb7f3d0ec4725bcfd11ddec02a8fc47cb2687e2a0a15652bfdeb71d913af9f69e
@@ -16,7 +32,8 @@ whitehat_transactions:
   - https://basescan.org/tx/0x5a69a68cd9360a5922c6cfc10c23c5ce5f9d080d03b20b4072faa7d1b24f1107
   - https://basescan.org/tx/0x7e7bf2c187e1b86e96493a02ae18182c69ef1c2c85280c4e1a552edbe690ad72
 recovery_transactions:
-  - https://basescan.org/tx/0x836a01a8a76cfb02b50d8a8d0a99426e1407d7317c436158c07b0d31baf5e43e
   - https://basescan.org/tx/0x33ea6ee04c0a2cc7ee04f9177cbefb8a17271ab5ca5f789d31253aca31e3bbaa
+  - https://basescan.org/tx/0x836a01a8a76cfb02b50d8a8d0a99426e1407d7317c436158c07b0d31baf5e43e
   - https://basescan.org/tx/0xb88c2119c3527cd47a2c37fbf6cbe93490598ebe2e416313603fd71f468ef263
-safe_harbor: true
+bounty_transactions:
+  - https://basescan.org/tx/0x09d47101abc4ff6196681a2f50a9a2c223ed80b516355c62f61bb648d5d937bf

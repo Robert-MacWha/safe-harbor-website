@@ -1,18 +1,39 @@
-protocol: Balancer
-whitehat: Anon Polygon Whitehat
+protocol: Balancer V2
+whitehat: "Anon Polygon Whitehat"
 date: 2025-11-03
+return_date: 2025-11-07
 chain: 137
-report: "https://forum.balancer.fi/t/rfc-distribution-of-rescued-funds-from-balancer-v2-november-3rd-2025-attacks/6883"
-note: This whitehat was confirmed to operate under SEAL Safe Harbor by members of SEAL911.
-value: 2615700
+incident_id: balancer-v2-2025-11-03
+report: https://forum.balancer.fi/t/6883
+note: "Realized underlying amounts credited to Balancer; intermediate pool shares are excluded. Gross TruMATIC comes from the rescue receipt. The later return was 2,865,690 TruMATIC, a difference of 1.361968806452835480. stMATIC uses realized accounting after unwinding."
+safe_harbor: true
+classification: confirmed_safe_harbor
+gross_usd: 3700055.31
+returned_usd: 3700055.02
+bounty_usd: 370005.50
+net_usd: 3330049.52
+bounty_method: "paid separately in kind"
 value_tokens:
-  - WPOL: 8007431.872
-  - stMATIC: 72412.221
-  - MaticX: 6802355.942
+  - WPOL: "8007431.872105445738945508"
+  - stMATIC: "72412.221124654841037109"
+  - TruMATIC: "2865691.361968806452835480"
+  - MaticX: "6802355.942322614165675949"
+returned_tokens:
+  - WPOL: "8007431.872105445738945508"
+  - stMATIC: "72412.221124654841037109"
+  - TruMATIC: "2865690"
+  - MaticX: "6802355.942322614165675949"
+bounty_tokens:
+  - WPOL: "800743.18721054457389455"
+  - stMATIC: "7241.22211246548410371"
+  - TruMATIC: "286569"
+  - MaticX: "680235.594232261416567594"
 whitehat_transactions:
   - https://polygonscan.com/tx/0x7c22aec178ce8a17f295e5f31db699797943fd69f9c2d2542256b953933e0db0
 recovery_transactions:
+  - https://polygonscan.com/tx/0x2c84423345cd0308656ad59cfb9b5dae6bf5fc04f12ec10af60468221c5ab944
+  - https://polygonscan.com/tx/0x3daae091b7565200d12b6c7a506e362a35e1bb7a50eb2312efd75a4ce1d0e83a
   - https://polygonscan.com/tx/0x52f19146219d61642d55a5ceb52e1d1ca6ddca4e4065ae18d3e3874a113dc7b7
   - https://polygonscan.com/tx/0xe3137b8565a63743efb549b6eaadfc9e7b1fba4ba85916ebb89734711cf11f01
-  - https://polygonscan.com/tx/0x2c84423345cd0308656ad59cfb9b5dae6bf5fc04f12ec10af60468221c5ab944
-safe_harbor: true
+bounty_transactions:
+  - https://polygonscan.com/tx/0xef85fbeba3f25a5e724e88f1288f68af6ae1faa7c2382dd2e1cbee7131c062f3

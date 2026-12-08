@@ -1,8 +1,6 @@
-import type { Protocol } from '$lib/firebase/types/protocol.js';
+import { loadPublicData } from '$lib/server/stats';
 
-export async function load({ fetch }) {
-    const agreementsResp = await fetch("/api/v1/agreements");
-    const protocols: Protocol[] = await agreementsResp.json();
-
-    return { protocols: protocols };
+export async function load() {
+    const { statistics } = await loadPublicData();
+    return { statistics };
 }

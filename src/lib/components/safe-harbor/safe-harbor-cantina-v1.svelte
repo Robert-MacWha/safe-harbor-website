@@ -39,12 +39,7 @@
         <div class="contact col-12 col-md pb-3">
             <h4 class="mb-4">Contact Details</h4>
             <div class="fw-semibold mb-0">
-                <p>
-                    {@html safeHarbor.agreementDetails.contact.replaceAll(
-                        "\n",
-                        "<br>",
-                    )}
-                </p>
+                <p class="text-break" style="white-space: pre-line">{safeHarbor.agreementDetails.contact}</p>
             </div>
         </div>
     </div>

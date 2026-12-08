@@ -8,9 +8,10 @@
     interface Props {
         protocol: Protocol;
         safeHarbor: SafeHarborAgreementImmunefiV1;
+        missingBounty?: boolean;
     }
 
-    let { protocol, safeHarbor }: Props = $props();
+    let { protocol, safeHarbor, missingBounty }: Props = $props();
     console.log(safeHarbor);
     const bountyTerms = safeHarbor.agreementDetails.bountyTerms;
 </script>
@@ -29,8 +30,8 @@
     <div class="row">
         <div class="bounty col-12 col-lg pb-3">
             <SafeharborBountyTerms
-                percentage={bountyTerms.bountyPercentage}
-                cap={bountyTerms.bountyCapUSD}
+                percentage={missingBounty ? undefined : bountyTerms.bountyPercentage}
+                cap={missingBounty ? undefined : bountyTerms.bountyCapUSD}
                 retainable={bountyTerms.retainable ? "true" : "false"}
                 identity={bountyTerms.identity}
                 diligenceRequirements={bountyTerms.diligenceRequirements}
@@ -40,12 +41,7 @@
         <div class="contact col-12 col-md pb-3">
             <h4 class="mb-4">Contact Details</h4>
             <div class="fw-semibold mb-0">
-                <p>
-                    {@html safeHarbor.agreementDetails.contact.replaceAll(
-                        "\n",
-                        "<br>",
-                    )}
-                </p>
+                <p class="text-break" style="white-space: pre-line">{safeHarbor.agreementDetails.contact}</p>
             </div>
         </div>
     </div>

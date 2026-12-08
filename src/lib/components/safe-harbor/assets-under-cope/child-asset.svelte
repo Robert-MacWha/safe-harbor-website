@@ -24,7 +24,7 @@
             {/if}
         </p>
         <p class="address mt-1">
-            <Address {address} {chainID} />
+            <Address {address} {chainID} scope />
         </p>
     </th>
     <td class="p-3"></td>

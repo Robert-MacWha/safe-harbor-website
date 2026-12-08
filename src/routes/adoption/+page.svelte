@@ -2,37 +2,51 @@
     import type { AgreementDetailsV2 } from "$lib/firebase/types/agreementDetailsV2";
     import {
         createDefaultAgreementDetails,
+        type AgreementForm,
         createDefaultChain,
         createDefaultAccount,
         createDefaultContact,
         generateAgreementJSON,
         generateAgreementTuple,
+        isAgreementUri,
+        v3AgreementPdf,
     } from "$lib/firebase/agreementDetailsV2Utils";
-    import { connectWallet, deployAgreement } from "$lib/contracts/factory";
+    import { v3Deployments } from "$lib/contracts/config";
+    import { connectWallet, deployAgreement, unsupportedScopeChains } from "$lib/contracts/factory";
     import type { Address } from "viem";
     import type { WalletState } from "@web3-onboard/core";
     import { SafeHarborV2Parser } from "$lib/parser/SafeHarborV2Parser";
 
-    // Form state
-    let agreementDetails: AgreementDetailsV2 = $state(createDefaultAgreementDetails());
+    let agreementDetails: AgreementForm = $state(createDefaultAgreementDetails());
     let ownerAddress = $state<Address | undefined>(undefined);
 
-    // Output state
     let output = $state("");
+    const addressFormats: Partial<Record<string, (address: string) => boolean>> = {
+        eip155: address => /^0x[0-9a-fA-F]{40}$/.test(address),
+        sui: address => /^0x[0-9a-fA-F]{64}$/.test(address),
+        solana: isSolanaAddress,
+    };
     let outputType = $state<"json" | "tuple" | "">("");
 
-    // Wallet state
     let wallet = $state<WalletState | null>(null);
     let isConnecting = $state(false);
     let isDeploying = $state(false);
+    let networkId = $state<number>(v3Deployments[0].chain.id);
+    const deployment = $derived(v3Deployments.find(item => item.chain.id === networkId)!);
+    let agreementAddress = $state<Address | null>(null);
+    let deployedRegistry = $state<Address | null>(null);
+    let checkingValidator = $state(false);
+    let exportNotice = $state("");
+    let scopeError = $state("");
+    const caip2Pattern = /[a-z0-9\-]{3,8}:[a-zA-Z0-9_\-]{1,32}/;
     let deploymentHash = $state<string | null>(null);
     let deploymentError = $state<string | null>(null);
     let walletError = $state<string | null>(null);
 
-    // Import state
     let showImportModal = $state(false);
     let importText = $state("");
     let importError = $state<string | null>(null);
+    let importedAgreement = $state<AgreementForm | null>(null);
 
     let formElement: HTMLFormElement;
 
@@ -52,6 +66,17 @@
         showImportModal = false;
         importText = "";
         importError = null;
+        importedAgreement = null;
+    }
+
+    function isSolanaAddress(address: string) {
+        if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) return false;
+        const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+        let value = 0n;
+        for (const char of address) value = value * 58n + BigInt(alphabet.indexOf(char));
+        const leadingZeroes = address.match(/^1+/)?.[0].length ?? 0;
+        const bytes = value === 0n ? 0 : Math.ceil(value.toString(16).length / 2);
+        return leadingZeroes + bytes === 32;
     }
 
     function handleImport() {
@@ -63,54 +88,85 @@
         }
 
         const parseResult = SafeHarborV2Parser.parse(importText);
+        importedAgreement = parseResult.data ?? null;
+        if (!importedAgreement) importError = parseResult.errors.join(", ") || "Failed to parse document";
+    }
 
-        if (parseResult.success && parseResult.data) {
-            agreementDetails = parseResult.data;
-            closeImportModal();
-
-            // Reset form validation state
-            if (formElement) {
-                formElement.classList.remove("was-validated");
-            }
-            customErrors = { retainable: "", cap: "", owner: "" };
-        } else {
-            importError = parseResult.errors.join(", ") || "Failed to parse document";
-        }
+    function applyImport() {
+        if (!importedAgreement) return;
+        agreementDetails = importedAgreement;
+        output = "";
+        exportNotice = "";
+        scopeError = "";
+        closeImportModal();
+        formElement?.classList.remove("was-validated");
+        customErrors = { retainable: "", cap: "", owner: "" };
     }
 
     async function handleFormSubmit(event: SubmitEvent) {
         event.preventDefault();
 
+        if (checkingValidator || isDeploying) return;
+        scopeError = "";
+        exportNotice = "";
+        output = "";
         formElement.classList.add("was-validated");
         const formValid = validateCustomRules();
         if (!formElement.checkValidity() || !formValid) {
             return;
         }
 
+        const { bountyPercentage, bountyCapUSD } = agreementDetails.bountyTerms;
+        if (bountyPercentage === undefined || bountyCapUSD === undefined) return;
+        const details: AgreementDetailsV2 = {
+            ...agreementDetails,
+            bountyTerms: { ...agreementDetails.bountyTerms, bountyPercentage, bountyCapUSD },
+        };
+
         const submitter = event.submitter as HTMLButtonElement;
         const action = submitter?.dataset.action;
+        const uncheckedChains = details.chains.filter(chain =>
+            !addressFormats[chain.caip2ChainId.trim().split(":")[0]]
+        ).map(chain => chain.caip2ChainId);
+        const recoveryAddresses = details.chains.map(chain =>
+            `${chain.caip2ChainId}: ${chain.assetRecoveryAddress.trim()}`).join("\n");
+        if (action !== "deploy" && uncheckedChains.length && !window.confirm(
+            `Confirm address formats for ${uncheckedChains.join(", ")} against the approved agreement.\n\nRecovery addresses\n${recoveryAddresses}`
+        )) return;
 
-        switch (action) {
-            case "json":
-                handleGenerateJSON();
-                break;
-            case "tuple":
-                handleGenerateTuple();
-                break;
-            case "deploy":
-                await handleDeployContract();
-                break;
+        if (action === "deploy") {
+            const owner = ownerAddress || wallet?.accounts[0]?.address;
+            if (!owner || /^0x0{40}$/i.test(owner)) {
+                scopeError = "Provide a nonzero owner address or connect an account.";
+                return;
+            }
+            const uncheckedNotice = uncheckedChains.length ? `\nVerify address formats for ${uncheckedChains.join(", ")} manually.\n` : "";
+            if (!window.confirm(
+                `Review agreement creation on ${deployment.chain.name}.\n\nOwner: ${owner}\nApproved agreement URI: ${details.agreementURI.trim()}\n\nRecovery addresses\n${recoveryAddresses}${uncheckedNotice}\n\nContinue to wallet signing?`
+            )) return;
+            await handleDeployContract(details, owner);
+        } else if (action === "json" || action === "tuple") {
+            const chainIds = agreementDetails.chains.map(chain => chain.caip2ChainId.trim());
+            const config = action === "json" ? generateAgreementJSON(details) : generateAgreementTuple(details);
+            const target = deployment;
+            checkingValidator = true;
+
+            try {
+                const unsupported = await unsupportedScopeChains(target, chainIds);
+                if (unsupported.length) {
+                    scopeError = `The ${target.chain.name} V3 ChainValidator does not accept ${unsupported.join(", ")}.`;
+                    return;
+                }
+                exportNotice = `Scope accepted by the ${target.chain.name} V3 ChainValidator.`;
+            } catch {
+                exportNotice = `Could not reach the ${target.chain.name} ChainValidator. Verify scope against that validator before deployment.`;
+            } finally {
+                checkingValidator = false;
+            }
+
+            output = config;
+            outputType = action;
         }
-    }
-
-    function handleGenerateJSON() {
-        output = generateAgreementJSON(agreementDetails);
-        outputType = "json";
-    }
-
-    function handleGenerateTuple() {
-        output = generateAgreementTuple(agreementDetails);
-        outputType = "tuple";
     }
 
     async function handleConnectWallet() {
@@ -125,9 +181,11 @@
         }
     }
 
-    async function handleDeployContract() {
+    async function handleDeployContract(details: AgreementDetailsV2, owner: Address) {
         isDeploying = true;
         deploymentHash = null;
+        agreementAddress = null;
+        deployedRegistry = null;
         deploymentError = null;
 
         if (!wallet) {
@@ -137,8 +195,11 @@
         }
 
         try {
-            const result = await deployAgreement(wallet, agreementDetails, ownerAddress);
+            const target = deployment;
+            const result = await deployAgreement(wallet, target, details, owner);
             deploymentHash = result.hash;
+            agreementAddress = result.agreementAddress;
+            deployedRegistry = target.registry;
         } catch (error: any) {
             deploymentError = error.message;
         } finally {
@@ -175,6 +236,34 @@
         if (ownerAddress && !/^0x[a-fA-F0-9]{40}$/.test(ownerAddress)) {
             console.warn("Invalid owner address format.");
             customErrors.owner = "Owner address must be a valid Ethereum address (0x followed by 40 hex characters).";
+            isValid = false;
+        }
+
+        const chainIds = agreementDetails.chains.map(chain => chain.caip2ChainId.trim());
+        const hasEmptyScope = agreementDetails.chains.some(chain =>
+            !chain.assetRecoveryAddress.trim() || !chain.accounts.length || chain.accounts.some(account => !account.address.trim())
+        );
+        if (!agreementDetails.name.trim() || !agreementDetails.agreementURI.trim() ||
+            !agreementDetails.contact.length || agreementDetails.contact.some(contact => !contact.name.trim() || !contact.contact.trim()) ||
+            !chainIds.length || hasEmptyScope) {
+            scopeError = "Provide a protocol name, document URI, contact, and at least one chain with a recovery address and scope account.";
+            return false;
+        }
+        if (!isAgreementUri(agreementDetails.agreementURI)) {
+            scopeError = "Enter a valid agreement document URI.";
+            return false;
+        }
+        for (const chain of agreementDetails.chains) {
+            const id = chain.caip2ChainId.trim();
+            const format = addressFormats[id.split(":")[0]];
+            if (format && ![chain.assetRecoveryAddress, ...chain.accounts.map(account => account.address)]
+                .every(address => format(address.trim()) && !/^0x0+$/i.test(address.trim()))) {
+                scopeError = `Enter valid nonzero recovery and scope addresses for ${id}.`;
+                return false;
+            }
+        }
+        if (new Set(chainIds).size !== chainIds.length) {
+            scopeError = "Enter each CAIP-2 chain ID once.";
             isValid = false;
         }
 
@@ -235,7 +324,7 @@
 <div class="container mb-5">
     <p class="mb-0">
         This tool facilitates adoption of the <strong>SEAL Whitehat Safe Harbor Agreement</strong> by generating the
-        required configuration and providing flexible deployment options. You can deploy your adoption directly on-chain
+        required configuration and providing flexible deployment options. You can create a V3 agreement on-chain
         through this interface, or generate structured tuple/JSON output for subsequent deployment using Foundry scripts
         or alternative deployment frameworks. For comprehensive guidance, please follow the
         <a
@@ -251,7 +340,7 @@
 
 <div class="info container p-4 mb-6 rounded">
     <form bind:this={formElement} onsubmit={handleFormSubmit} novalidate>
-        <!-- Protocol Details -->
+
         <div class="row mb-4">
             <div class="col-12">
                 <h4 class="mb-4">Protocol Details</h4>
@@ -287,11 +376,38 @@
             </div>
         </div>
 
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+                <label for="agreementURI" class="form-label">Agreement document URI</label>
+                <input id="agreementURI" class="form-control font-monospace" bind:value={agreementDetails.agreementURI} required />
+                <p class="form-text">
+                    Confirm the document URI against the terms approved by your protocol.
+                    <a href={v3AgreementPdf} target="_blank" rel="noopener noreferrer">View the V3 agreement PDF</a>.
+                </p>
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="target-network" class="form-label">V3 deployment network</label>
+                <select id="target-network" class="form-select" bind:value={networkId} disabled={checkingValidator || isDeploying}>
+                    {#each v3Deployments as item}
+                        <option value={item.chain.id}>{item.chain.name}</option>
+                    {/each}
+                </select>
+                <details class="mt-2">
+                    <summary>V3 contract addresses on {deployment.chain.name}</summary>
+                    <dl>
+                        <dt>Factory</dt><dd><code>{deployment.factory}</code></dd>
+                        <dt>Registry</dt><dd><code>{deployment.registry}</code></dd>
+                        <dt>ChainValidator</dt><dd><code>{deployment.validator}</code></dd>
+                    </dl>
+                </details>
+            </div>
+        </div>
+
         <hr />
 
-        <!-- Bounty Terms Section -->
         <div class="bounty col-12 col-lg pb-3">
             <h4 class="mb-4">Bounty Terms</h4>
+            <p>Enter the percentage and caps approved in your agreement.</p>
             <div class="row">
                 <div class="col mb-3" style="min-width: 20ch;">
                     <label for="bountyPercentage" class="form-label">Percentage</label>
@@ -302,8 +418,8 @@
                             id="bountyPercentage"
                             bind:value={agreementDetails.bountyTerms.bountyPercentage}
                             min="0"
+                            step="1"
                             max="100"
-                            step="0.1"
                             required
                         />
                         <span class="input-group-text">%</span>
@@ -317,8 +433,10 @@
                             type="number"
                             class="form-control no-spinner font-monospace {customErrors.cap ? 'is-invalid' : ''}"
                             id="bountyCap"
+                            max="9007199254740991"
                             bind:value={agreementDetails.bountyTerms.bountyCapUSD}
                             min="0"
+                            step="1"
                             required
                         />
                         {#if customErrors.cap}
@@ -334,8 +452,10 @@
                             type="number"
                             class="form-control no-spinner font-monospace"
                             id="aggregateBountyCap"
+                            max="9007199254740991"
                             bind:value={agreementDetails.bountyTerms.aggregateBountyCapUSD}
                             min="0"
+                            step="1"
                         />
                     </div>
                 </div>
@@ -382,7 +502,6 @@
 
         <hr />
 
-        <!-- Contact Details Section -->
         <div class="contact col-12 col-md pb-3">
             <h4 class="mb-4">Contact Details</h4>
 
@@ -450,7 +569,6 @@
 
         <hr />
 
-        <!-- Chains Section -->
         <div class="chains py-3">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h4 class="mb-0">Chains & Assets</h4>
@@ -488,8 +606,8 @@
                                     placeholder="eip155:1"
                                     style="width: 100%;"
                                     required
-                                    pattern="^[a-zA-Z0-9]+:[a-zA-Z0-9]+$"
-                                    title="Must be a valid CAIP-2 chain ID (e.g., eip155:1)"
+                                    pattern={caip2Pattern.source}
+                                    title="Enter a CAIP-2 identifier such as eip155:1 or sui:mainnet"
                                 />
                                 <div class="invalid-feedback">
                                     Please provide a valid CAIP-2 chain ID (e.g., eip155:1).
@@ -509,7 +627,6 @@
                             </div>
                         </div>
 
-                        <!-- Accounts -->
                         <div class="mb-3">
                             <h6 class="mb-3">Accounts</h6>
 
@@ -585,16 +702,20 @@
 
         <hr />
 
-        <!-- Generate Output Section -->
         <div class="generate-output py-3">
             <h4 class="mb-4">Generate Output & Deploy</h4>
+            <p>Scope chain IDs must be accepted by the selected network’s V3 ChainValidator.</p>
+
+            {#if scopeError || exportNotice || checkingValidator}
+                <p role="status">{scopeError || (checkingValidator ? "Checking scope chains…" : exportNotice)}</p>
+            {/if}
 
             <div class="row g-3 mb-4">
                 <div class="col-6 col-md-4">
-                    <button type="submit" class="btn btn-primary w-100" data-action="json"> Generate JSON </button>
+                    <button type="submit" class="btn btn-primary w-100" data-action="json" disabled={checkingValidator || isDeploying}> Generate JSON </button>
                 </div>
                 <div class="col-6 col-md-4">
-                    <button type="submit" class="btn btn-primary w-100" data-action="tuple"> Generate Tuple </button>
+                    <button type="submit" class="btn btn-primary w-100" data-action="tuple" disabled={checkingValidator || isDeploying}> Generate Tuple </button>
                 </div>
                 <div class="col-12 col-md-4">
                     {#if !wallet}
@@ -607,19 +728,25 @@
                             {isConnecting ? "Connecting..." : "Connect Wallet"}
                         </button>
                     {:else}
-                        <button type="submit" class="btn btn-primary w-100" data-action="deploy" disabled={isDeploying}>
+                        <button type="submit" class="btn btn-primary w-100" data-action="deploy" disabled={checkingValidator || isDeploying}>
                             {isDeploying ? "Deploying..." : "Deploy Contract"}
                         </button>
                     {/if}
                 </div>
             </div>
 
-            <!-- Error Messages -->
             {#if walletError}
                 <div class="alert alert-danger">
                     <h6>Wallet Connection Error</h6>
                     <p class="mb-0">{walletError}</p>
                 </div>
+            {/if}
+
+            {#if agreementAddress}
+                <p>
+                    Agreement <code>{agreementAddress}</code> created.
+                    V3 registry <code>{deployedRegistry}</code>.
+                </p>
             {/if}
 
             {#if deploymentError}
@@ -633,7 +760,7 @@
                 <div class="mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <label for="output" class="form-label mb-0">
-                            Generated {outputType === "json" ? "JSON" : "Blockchain Tuple"}
+                            {outputType === "json" ? "V3 Foundry agreementDetails.json" : "V3 AgreementDetails ABI tuple"}
                         </label>
                         <button
                             type="button"
@@ -663,8 +790,7 @@
     </form>
 </div>
 
-<!-- Import Modal -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+
 {#if showImportModal}
     <div
         class="modal fade show d-block"
@@ -673,43 +799,62 @@
         aria-modal="true"
         role="dialog"
     >
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
             <div class="modal-content">
                 <div class="modal-header">
                     <h1 class="modal-title fs-5" id="import-modal-title">Import from Document</h1>
                     <button type="button" class="btn-close" onclick={closeImportModal} aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="text-muted mb-3">
-                        Copy the "Adoption Details" section from your adoption document as <strong>markdown</strong> and
-                        paste it below. Make sure to copy as markdown format (not plain text) for the parser to work correctly.
-                    </p>
-                    <div class="mb-3">
-                        <label for="importTextarea" class="form-label">Document Content (Markdown)</label>
-                        <textarea
-                            id="importTextarea"
-                            class="form-control font-monospace"
-                            rows="15"
-                            bind:value={importText}
-                            placeholder="Paste your markdown content here..."
-                        ></textarea>
-                    </div>
-                    {#if importError}
-                        <div class="alert alert-danger">
-                            {importError}
+                    {#if importedAgreement}
+                        <p>Review the imported recovery addresses and scope before applying them to the form.</p>
+                        {#each importedAgreement.chains as chain}
+                            <h2 class="fs-6">{chain.caip2ChainId}</h2>
+                            <p class="text-break">Recovery address <code>{chain.assetRecoveryAddress}</code></p>
+                            <ul>
+                                {#each chain.accounts as account}
+                                    <li class="text-break">{account.name} <code>{account.address}</code> ({account.childContractScope})</li>
+                                {/each}
+                            </ul>
+                        {/each}
+                    {:else}
+                        <p class="text-muted mb-3">
+                            Copy the "Adoption Details" section from your adoption document as <strong>markdown</strong> and
+                            paste it below. Make sure to copy as markdown format (not plain text) for the parser to work correctly.
+                        </p>
+                        <div class="mb-3">
+                            <label for="importTextarea" class="form-label">Document Content (Markdown)</label>
+                            <p class="form-text">Include the agreement URI and every bounty field. Enter 0 for an unset aggregate cap.</p>
+                            <textarea
+                                id="importTextarea"
+                                class="form-control font-monospace"
+                                rows="15"
+                                bind:value={importText}
+                                placeholder="Paste your markdown content here..."
+                            ></textarea>
                         </div>
+                        {#if importError}
+                            <div class="alert alert-danger">
+                                {importError}
+                            </div>
+                        {/if}
                     {/if}
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" onclick={closeImportModal}>Cancel</button>
-                    <button type="button" class="btn btn-primary" onclick={handleImport}>Import</button>
+                    {#if importedAgreement}
+                        <button type="button" class="btn btn-secondary" onclick={() => importedAgreement = null}>Edit Markdown</button>
+                        <button type="button" class="btn btn-primary" onclick={applyImport}>Apply Import</button>
+                    {:else}
+                        <button type="button" class="btn btn-primary" onclick={handleImport}>Import</button>
+                    {/if}
                 </div>
             </div>
         </div>
     </div>
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <div class="modal-backdrop fade show" onclick={closeImportModal}></div>
+
+    <div class="modal-backdrop fade show"></div>
 {/if}
 
 <style>
@@ -733,7 +878,6 @@
         border-color: var(--accent-secondary);
     }
 
-    /* Remove number input spinners */
     .no-spinner::-webkit-outer-spin-button,
     .no-spinner::-webkit-inner-spin-button {
         -webkit-appearance: none;
@@ -745,7 +889,6 @@
         appearance: textfield;
     }
 
-    /* Simple Material-style Buttons */
     .btn-material {
         display: inline-flex;
         align-items: center;

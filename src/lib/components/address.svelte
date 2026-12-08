@@ -5,12 +5,15 @@
     interface Props {
         chainID?: ChainID;
         address: string;
+        scope?: boolean;
     }
 
-    let { chainID, address }: Props = $props();
+    let { chainID, address, scope }: Props = $props();
 
     const chain = chainID ? GetChain(chainID) : undefined;
-    const explorerURL = chain?.AddressScan.replace("{address}", address);
+    const explorerURL = chainID === "sui:mainnet" && scope
+        ? `https://suiscan.xyz/mainnet/object/${encodeURIComponent(address)}`
+        : chain?.AddressScan.replace("{address}", address);
 </script>
 
 <a href={explorerURL} target="_blank">

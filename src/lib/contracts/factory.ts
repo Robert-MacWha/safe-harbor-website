@@ -1,154 +1,94 @@
-import { createWalletClient, createPublicClient, http, type Address, type Hash, custom, type Chain } from 'viem';
-import { mainnet, sepolia } from 'viem/chains';
+import {
+    createPublicClient, createWalletClient, custom, parseAbi, toHex, zeroAddress,
+    type Address
+} from 'viem';
+import type { WalletState } from '@web3-onboard/core';
 import type { AgreementDetailsV2 } from '$lib/firebase/types/agreementDetailsV2';
-import { CONTRACT_ADDRESSES } from './config';
-import FACTORY_ABI from './factory_abi.json';
-import type { Chain as OnboardChain } from '@web3-onboard/common';
-import Onboard, { type WalletState } from '@web3-onboard/core'
-import injectedModule from '@web3-onboard/injected-wallets'
+import { toV3Agreement } from '$lib/firebase/agreementDetailsV2Utils';
+import { v3Deployments, validatorAbi, type V3Deployment } from './config';
 
-const FACTORY_ADDRESS = CONTRACT_ADDRESSES.FACTORY;
-const REGISTRY_ADDRESS = CONTRACT_ADDRESSES.REGISTRY;
+export const factoryAbi = parseAbi([
+    'struct Contact { string name; string contact; }',
+    'struct Account { string accountAddress; uint8 childContractScope; }',
+    'struct Chain { string assetRecoveryAddress; Account[] accounts; string caip2ChainId; }',
+    'struct BountyTerms { uint256 bountyPercentage; uint256 bountyCapUSD; bool retainable; uint8 identity; string diligenceRequirements; uint256 aggregateBountyCapUSD; }',
+    'struct AgreementDetails { string protocolName; Contact[] contactDetails; Chain[] chains; BountyTerms bountyTerms; string agreementURI; }',
+    'function create(AgreementDetails details, address chainValidator, address owner, bytes32 salt) returns (address agreementAddress)'
+]);
 
-const CHAIN_MAP: Record<string, Chain> = {
-	'0x1': mainnet,
-	'0xaa36a7': sepolia,
-};
+export async function connectWallet(): Promise<WalletState | null> {
+    const [{ default: Onboard }, { default: injectedModule }] = await Promise.all([
+        import('@web3-onboard/core'),
+        import('@web3-onboard/injected-wallets')
+    ]);
+    const onboard = Onboard({
+        wallets: [injectedModule()],
+        chains: v3Deployments.map(({ chain, publicRpc }) => ({
+            id: toHex(chain.id),
+            rpcUrl: publicRpc,
+            label: chain.name,
+            token: chain.nativeCurrency.symbol
+        }))
+    });
+    const [wallet] = await onboard.connectWallet();
+    return wallet ?? null;
+}
 
-export async function connectWallet(): Promise<WalletState> {
-	const injected = injectedModule()
-
-	const onboard = Onboard({
-		wallets: [injected],
-		chains: chainMapToOnboardChains(),
-	})
-
-	const wallets = await onboard.connectWallet()
-	const wallet = wallets[0]
-	return wallet;
+export async function unsupportedScopeChains(deployment: V3Deployment, chainIds: string[]) {
+    const response = await fetch(`/api/v3/scope-chains/${deployment.chain.id}`);
+    if (!response.ok) throw new Error('Could not read the V3 ChainValidator.');
+    const supported = new Set<string>(await response.json());
+    return chainIds.filter(id => !supported.has(id));
 }
 
 export async function deployAgreement(
-	wallet: WalletState,
-	agreementDetails: AgreementDetailsV2,
-	owner?: Address | undefined,
-): Promise<{ hash: Hash; agreementAddress?: Address }> {
-	const chain = getCurrentChain(wallet);
+    wallet: WalletState,
+    deployment: V3Deployment,
+    agreementDetails: AgreementDetailsV2,
+    owner?: Address
+) {
+    const chain = deployment.chain;
+    const transport = custom(wallet.provider);
+    const walletClient = createWalletClient({ transport, chain });
+    const publicClient = createPublicClient({ transport, chain });
 
-	const walletClient = createWalletClient({
-		transport: custom(wallet.provider),
-		chain: chain,
-	})
-	const publicClient = createPublicClient({
-		transport: custom(wallet.provider),
-		chain: chain,
-	});
+    if (await walletClient.getChainId() !== chain.id) {
+        throw new Error(`Switch your wallet to ${chain.name} to create the agreement.`);
+    }
+    const account = wallet.accounts[0]?.address;
+    if (!account) throw new Error('Connect an account before creating the agreement.');
+    if (owner?.toLowerCase() === zeroAddress) throw new Error('Enter a nonzero agreement owner address.');
 
-	const account = wallet.accounts[0].address;
-	if (!account) {
-		throw new Error('No wallet account found. Please connect your wallet.');
-	}
-	const ownerAddress = owner || account;
+    const details = toV3Agreement(agreementDetails);
+    const scope = new Set(await publicClient.readContract({
+        address: deployment.validator,
+        abi: validatorAbi,
+        functionName: 'getValidChains'
+    }));
+    const unsupported = details.chains.map(item => item.caip2ChainId).filter(id => !scope.has(id));
+    if (unsupported.length) throw new Error(`The V3 ChainValidator does not accept ${unsupported.join(', ')}.`);
 
-	const contractData = transformToContractData(agreementDetails);
-	let request;
-	try {
-		const res = await publicClient.simulateContract({
-			address: FACTORY_ADDRESS,
-			abi: FACTORY_ABI,
-			functionName: 'create',
-			args: [contractData, REGISTRY_ADDRESS, ownerAddress],
-			account,
-		});
+    const { bountyTerms } = details;
+    const data = {
+        ...details,
+        bountyTerms: {
+            ...bountyTerms,
+            bountyPercentage: BigInt(bountyTerms.bountyPercentage),
+            bountyCapUSD: BigInt(bountyTerms.bountyCapUSD),
+            aggregateBountyCapUSD: BigInt(bountyTerms.aggregateBountyCapUSD)
+        }
+    };
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(32)));
+    const { result, request } = await publicClient.simulateContract({
+        address: deployment.factory,
+        abi: factoryAbi,
+        functionName: 'create',
+        args: [data, deployment.validator, owner || account, salt],
+        account
+    });
+    const hash = await walletClient.writeContract(request);
+    const receipt = await publicClient.waitForTransactionReceipt({ hash });
+    if (receipt.status !== 'success') throw new Error(`Agreement creation reverted in transaction ${hash}.`);
 
-		request = res.request;
-	} catch (error: any) {
-		throw new Error(`Simulation failed: ${error.message || error}`);
-	}
-
-	try {
-		const hash = await walletClient.writeContract({
-			...request
-		});
-
-		await publicClient.waitForTransactionReceipt({ hash });
-		return { hash };
-	} catch (error: any) {
-		if (error.message?.includes('User rejected')) {
-			throw new Error('Transaction was rejected by user');
-		}
-
-		throw new Error(`Transaction failed: ${error.message || error}`);
-	}
-}
-
-function transformToContractData(details: AgreementDetailsV2) {
-	const contactDetails = details.contact.map(contact => ({
-		name: contact.name,
-		contact: contact.contact
-	}));
-
-	const chains = details.chains.map(chain => ({
-		assetRecoveryAddress: chain.assetRecoveryAddress,
-		accounts: chain.accounts.map(account => ({
-			accountAddress: account.address,
-			childContractScope: (() => {
-				switch (account.childContractScope) {
-					case 'None': return 0;
-					case 'ExistingOnly': return 1;
-					case 'All': return 2;
-					case 'FutureOnly': return 3;
-					default: return 0;
-				}
-			})()
-		})),
-		caip2ChainId: chain.caip2ChainId
-	}));
-
-	const bountyTerms = {
-		bountyPercentage: Number(details.bountyTerms.bountyPercentage),
-		bountyCapUSD: Number(details.bountyTerms.bountyCapUSD),
-		retainable: details.bountyTerms.retainable,
-		identity: (() => {
-			switch (details.bountyTerms.identity) {
-				case 'Anonymous': return 0;
-				case 'Pseudonymous': return 1;
-				case 'Named': return 2;
-				default: return 0;
-			}
-		})(),
-		diligenceRequirements: details.bountyTerms.diligenceRequirements,
-		aggregateBountyCapUSD: Number(details.bountyTerms.aggregateBountyCapUSD)
-	};
-
-	return {
-		protocolName: details.name,
-		contactDetails,
-		chains,
-		bountyTerms,
-		agreementURI: details.agreementURI
-	};
-}
-
-function getCurrentChain(wallet: WalletState): Chain {
-	const chainId = wallet.chains[0]?.id;
-	if (!chainId) {
-		throw new Error('No chain detected in wallet');
-	}
-
-	const chain = CHAIN_MAP[chainId];
-	if (!chain) {
-		throw new Error(`Unsupported chain: ${chainId}. Please switch to a supported network.`);
-	}
-
-	return chain;
-}
-
-function chainMapToOnboardChains(): OnboardChain[] {
-	return Object.entries(CHAIN_MAP).map(([id, chain]) => ({
-		id,
-		rpcUrl: chain.rpcUrls.default.http[0],
-		label: chain.name,
-		token: chain.nativeCurrency.symbol,
-	}));
+    return { hash, agreementAddress: result };
 }

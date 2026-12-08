@@ -1,9 +1,7 @@
 <script lang="ts">
-    import { PrettyCurrency } from "$lib/currency";
-
     interface Props {
-        percentage: number;
-        cap: number;
+        percentage?: number;
+        cap?: number;
         retainable: string;
         identity: string;
         diligenceRequirements: string;
@@ -11,6 +9,11 @@
     }
 
     let { percentage, cap, retainable, identity, diligenceRequirements, aggregateCap }: Props = $props();
+    const usd = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+    });
 </script>
 
 <h4 class="mb-4">Bounty Terms</h4>
@@ -18,14 +21,14 @@
     <div class="col-12 col-md">
         <p class="mb-0">Percentage</p>
         <p class="fw-semibold">
-            {#if percentage}{percentage}%
+            {#if percentage != null}{percentage}%
             {:else}Unavailable{/if}
         </p>
     </div>
     <div class="col-12 col-md">
         <p class="mb-0">Cap</p>
         <p class="fw-semibold">
-            {#if cap}${PrettyCurrency(cap)}
+            {#if cap != null}{usd.format(cap)}
             {:else}Unavailable{/if}
         </p>
     </div>
@@ -33,7 +36,7 @@
         <div class="col-12 col-md">
             <p class="mb-0">Aggregate Cap</p>
             <p class="fw-semibold">
-                ${PrettyCurrency(aggregateCap)}
+                {usd.format(aggregateCap)}
             </p>
         </div>
     {/if}

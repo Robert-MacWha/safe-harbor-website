@@ -1,0 +1,862 @@
+{
+  "reviewed_at": "2026-12-08T05:01:00Z",
+  "listings": {
+    "1inch-swap": {
+      "name": "1inch",
+      "relationship": "direct",
+      "entity": "1inch",
+      "original_adoption_date": "2026-08-10",
+      "scope_first_registration_date": "2026-08-10",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x836e80f104fdf7e01c1275bc131ed3f1a86c8c052e0e3477ec81ac721e09faa3",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:100", "eip155:130", "eip155:1313161554", "eip155:137", "eip155:146", "eip155:250", "eip155:324", "eip155:42161", "eip155:43114", "eip155:56", "eip155:59144", "eip155:8217", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0xEA03a099e8F91EE482e518Cc74c78E7dD6130D64",
+      "reviewed_registration_tx": "0x836e80f104fdf7e01c1275bc131ed3f1a86c8c052e0e3477ec81ac721e09faa3",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x836e80f104fdf7e01c1275bc131ed3f1a86c8c052e0e3477ec81ac721e09faa3", "agreement": "0xea03a099e8f91ee482e518cc74c78e7dd6130d64", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x836e80f104fdf7e01c1275bc131ed3f1a86c8c052e0e3477ec81ac721e09faa3"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 500000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-08-11T01:21:08.832543Z"
+    },
+    "aave": {
+      "name": "Aave",
+      "relationship": "direct",
+      "entity": "Aave",
+      "original_adoption_date": "2025-10-15",
+      "scope_first_registration_date": "2025-10-15",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x47f31833b5d0feb5e0288e1485c571db8e1439cc661de76c8e7d824f05e0f836",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:100", "eip155:1088", "eip155:137", "eip155:146", "eip155:1868", "eip155:324", "eip155:42161", "eip155:42220", "eip155:43114", "eip155:534352", "eip155:56", "eip155:59144", "eip155:8453", "eip155:9745"],
+      "reviewed_reference": "safeHarborAgreements/0x47f31833b5d0feb5e0288e1485c571db8e1439cc661de76c8e7d824f05e0f836",
+      "reviewed_registration_tx": "0x47f31833b5d0feb5e0288e1485c571db8e1439cc661de76c8e7d824f05e0f836",
+      "reviewed_agreement_address": "0x276c889f5312844c6d3df9ed6c742649f79f9a9d",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0x276c889f5312844c6d3df9ed6c742649f79f9a9d", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:07.303944Z"
+    },
+    "accountable": {
+      "name": "Accountable Protocol",
+      "relationship": "direct",
+      "entity": "Accountable",
+      "original_adoption_date": "2026-08-05",
+      "scope_first_registration_date": "2026-08-05",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0xbed78cb7fefbcea8f758df3cd73bba735eb0350554b8066c4cebd9781b3ac913",
+      "active_scope_caip2": ["eip155:1", "eip155:143", "eip155:42161", "eip155:43114", "eip155:8453", "eip155:999"],
+      "reviewed_reference": "safeHarborAgreements/0x87917572D467113081C0Ae17E1970e8bC1F66E78",
+      "reviewed_registration_tx": "0xbed78cb7fefbcea8f758df3cd73bba735eb0350554b8066c4cebd9781b3ac913",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0xbed78cb7fefbcea8f758df3cd73bba735eb0350554b8066c4cebd9781b3ac913", "agreement": "0x87917572d467113081c0ae17e1970e8bc1f66e78", "chain": "eip155:1", "url": "https://etherscan.io/tx/0xbed78cb7fefbcea8f758df3cd73bba735eb0350554b8066c4cebd9781b3ac913"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 150000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-08-05T15:42:14.754713Z"
+    },
+    "alchemix": {
+      "name": "Alchemix",
+      "relationship": "direct",
+      "entity": "Alchemix",
+      "original_adoption_date": "2025-04-28",
+      "scope_first_registration_date": "2025-04-28",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x5665d8de28d5bef893609c33c65664d0d057326b54c5ebf409686059c0d0558d",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:1088", "eip155:252", "eip155:42161", "eip155:59144", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x5665d8de28d5bef893609c33c65664d0d057326b54c5ebf409686059c0d0558d",
+      "reviewed_registration_tx": "0x5665d8de28d5bef893609c33c65664d0d057326b54c5ebf409686059c0d0558d",
+      "reviewed_agreement_address": "0xe4494d33991c395e1bb4c1f8e6f4777cba33f678",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0xe4494d33991c395e1bb4c1f8e6f4777cba33f678", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 300000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:08.107111Z"
+    },
+    "balancer": {
+      "name": "Balancer",
+      "relationship": "direct",
+      "entity": "Balancer",
+      "original_adoption_date": "2024-11-20",
+      "scope_first_registration_date": "2024-11-20",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x92ad1b6f19590abba7c0cc781ae4ce787a82dc95f0d2618c629ddfa61eb715aa",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:100", "eip155:1101", "eip155:137", "eip155:252", "eip155:34443", "eip155:42161", "eip155:43114", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x92ad1b6f19590abba7c0cc781ae4ce787a82dc95f0d2618c629ddfa61eb715aa",
+      "reviewed_registration_tx": "0x92ad1b6f19590abba7c0cc781ae4ce787a82dc95f0d2618c629ddfa61eb715aa",
+      "reviewed_agreement_address": "0xd414a4d82d5923b0059edab94aedbd361a992181",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0xd414a4d82d5923b0059edab94aedbd361a992181", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2025-08-05T18:04:15.854874Z"
+    },
+    "bondi-finance": {
+      "name": "Bondi Finance",
+      "relationship": "direct",
+      "entity": "Bondi Finance",
+      "original_adoption_date": "2026-03-22",
+      "scope_first_registration_date": "2026-03-22",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://basescan.org/tx/0x97614ed6733503e9e05dc5efe407d298eb84b9d865e377d684daa9c42ab84d03",
+      "active_scope_caip2": ["eip155:1", "eip155:5000", "eip155:8453", "eip155:98866"],
+      "reviewed_reference": "safeHarborAgreements/0xAa927A6dA5e1364c0aD74AEc9a9620c77F69a5a4",
+      "reviewed_registration_tx": "0x46885350da21106fa4a6f72c9d788de5cd61eb052829661192819f492e93ffe7",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x46885350da21106fa4a6f72c9d788de5cd61eb052829661192819f492e93ffe7", "agreement": "0xaa927a6da5e1364c0ad74aec9a9620c77f69a5a4", "chain": "eip155:8453", "url": "https://basescan.org/tx/0x46885350da21106fa4a6f72c9d788de5cd61eb052829661192819f492e93ffe7"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 8453,
+      "reviewed_agreement_updated_at": "2026-03-22T17:39:00.237009Z"
+    },
+    "boros": {
+      "name": "Boros",
+      "relationship": "product-of-another-listing",
+      "entity": "Pendle",
+      "original_adoption_date": "2025-03-17",
+      "scope_first_registration_date": "2026-02-02",
+      "status": "active",
+      "notes": "Shares Pendle’s agreement.",
+      "evidence_url": "https://etherscan.io/tx/0xe8978b597a3ed57487e247e91f482fdfe627184eda06ee95b69e5f86f5f6c1b1",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:146", "eip155:42161", "eip155:5000", "eip155:56", "eip155:80094", "eip155:8453", "eip155:9745", "eip155:999"],
+      "reviewed_reference": "safeHarborAgreements/0x618cb1c0823fd112089d2db44674e4367ba698228ced5d7d38fde5cf21809432",
+      "reviewed_registration_tx": "0x618cb1c0823fd112089d2db44674e4367ba698228ced5d7d38fde5cf21809432",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x618cb1c0823fd112089d2db44674e4367ba698228ced5d7d38fde5cf21809432", "agreement": "0xf36c0d903f983a53bcede4de18ce9e145ff5ab78", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x618cb1c0823fd112089d2db44674e4367ba698228ced5d7d38fde5cf21809432"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 2000000},
+      "parent_slug": "pendle",
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:05.133658Z"
+    },
+    "cetus": {
+      "name": "Cetus",
+      "relationship": "direct",
+      "entity": "Cetus",
+      "original_adoption_date": "2026-10-19",
+      "scope_first_registration_date": "2026-10-19",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0xbd5b55a2e7cb546a75f27628760b47af551a3b7d76e75b36ef33c9acc5efa986",
+      "active_scope_caip2": ["sui:mainnet"],
+      "reviewed_reference": null,
+      "reviewed_registration_tx": null,
+      "indexed_registration_status": null,
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0xbd5b55a2e7cb546a75f27628760b47af551a3b7d76e75b36ef33c9acc5efa986", "agreement": "0x5fdb4273254fc8019e8c4faa1d480300d9d332a1", "chain": "eip155:1", "url": "https://etherscan.io/tx/0xbd5b55a2e7cb546a75f27628760b47af551a3b7d76e75b36ef33c9acc5efa986"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000}
+    },
+    "cove-protocol": {
+      "name": "Cove Protocol",
+      "relationship": "direct",
+      "entity": "Cove",
+      "original_adoption_date": "2025-10-15",
+      "scope_first_registration_date": "2025-10-15",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0xd6fab207e5f51996f35f1b9785dcbe8c04ed939afca7f6fcfb6b46d211cef8a2",
+      "active_scope_caip2": ["eip155:1"],
+      "reviewed_reference": "safeHarborAgreements/json-cove-protocol-1760541510",
+      "reviewed_registration_tx": "0xd6fab207e5f51996f35f1b9785dcbe8c04ed939afca7f6fcfb6b46d211cef8a2",
+      "reviewed_agreement_address": "0x3a5d09ecdff8b009787b9394c76c21f1899f6fb0",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0x3a5d09ecdff8b009787b9394c76c21f1899f6fb0", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 50000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:09.816130Z"
+    },
+    "ens": {
+      "name": "ENS",
+      "relationship": "direct",
+      "entity": "ENS",
+      "original_adoption_date": "2025-09-12",
+      "scope_first_registration_date": "2025-09-12",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x57503a8d3c4ff38e194a61399bcbb5e1be14ce03822cf0eab2515ff8d31f198a",
+      "active_scope_caip2": ["eip155:1"],
+      "reviewed_reference": "safeHarborAgreements/0x57503a8d3c4ff38e194a61399bcbb5e1be14ce03822cf0eab2515ff8d31f198a",
+      "reviewed_registration_tx": "0x57503a8d3c4ff38e194a61399bcbb5e1be14ce03822cf0eab2515ff8d31f198a",
+      "reviewed_agreement_address": "0x3303a9a3eb71836c0e88e8ab4eaf0d478e29e04c",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0x3303a9a3eb71836c0e88e8ab4eaf0d478e29e04c", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 250000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:08.664408Z"
+    },
+    "ensuro": {
+      "name": "Ensuro",
+      "relationship": "direct",
+      "entity": "Ensuro",
+      "original_adoption_date": "2025-08-08",
+      "scope_first_registration_date": "2025-08-08",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://polygonscan.com/tx/0xdbe57a38852e4f4986f6be849db992726e56406dcd2f78885020d4f5386d2084",
+      "active_scope_caip2": ["eip155:137"],
+      "reviewed_reference": "safeHarborAgreements/0x59fdc931d0207b03a3ae7482c33cefc0c6958b08e7d3897698e5007064ad3f73",
+      "reviewed_registration_tx": "0x59fdc931d0207b03a3ae7482c33cefc0c6958b08e7d3897698e5007064ad3f73",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V2", "V3"],
+      "current_registrations": [
+        {"tx": "0x59fdc931d0207b03a3ae7482c33cefc0c6958b08e7d3897698e5007064ad3f73", "agreement": "0x276c889f5312844c6d3df9ed6c742649f79f9a9d", "chain": "eip155:137", "url": "https://polygonscan.com/tx/0x59fdc931d0207b03a3ae7482c33cefc0c6958b08e7d3897698e5007064ad3f73"},
+        {"tx": "0x01d0dbac0768d9ad79c08a720e8baa41d0bb5ad4baa6a3b6216a29e36a1d06bb", "agreement": "0x585affccff9398afdb12bdff2e74182437f45af0", "chain": "eip155:137", "url": "https://polygonscan.com/tx/0x01d0dbac0768d9ad79c08a720e8baa41d0bb5ad4baa6a3b6216a29e36a1d06bb"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 30000},
+      "reviewed_registry_chain": 137,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:09.398176Z"
+    },
+    "euler": {
+      "name": "Euler",
+      "relationship": "direct",
+      "entity": "Euler",
+      "original_adoption_date": "2026-02-04",
+      "scope_first_registration_date": "2026-02-04",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x441e4ad21b401e6f1e2b1c6709327076e6be8deee2eb5f5e5a02b6355504f983",
+      "active_scope_caip2": ["eip155:1", "eip155:130", "eip155:143", "eip155:146", "eip155:1923", "eip155:239", "eip155:42161", "eip155:43114", "eip155:56", "eip155:59144", "eip155:60808", "eip155:80094", "eip155:8453", "eip155:9745"],
+      "reviewed_reference": "safeHarborAgreements/0x441e4ad21b401e6f1e2b1c6709327076e6be8deee2eb5f5e5a02b6355504f983",
+      "reviewed_registration_tx": "0x441e4ad21b401e6f1e2b1c6709327076e6be8deee2eb5f5e5a02b6355504f983",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x441e4ad21b401e6f1e2b1c6709327076e6be8deee2eb5f5e5a02b6355504f983", "agreement": "0xdd61a190d9909d247c86a96937f0b783c01c6383", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x441e4ad21b401e6f1e2b1c6709327076e6be8deee2eb5f5e5a02b6355504f983"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 2500000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:06.787855Z"
+    },
+    "flying-tulip": {
+      "name": "Flying Tulip",
+      "relationship": "direct",
+      "entity": "Flying Tulip",
+      "original_adoption_date": "2026-06-28",
+      "scope_first_registration_date": "2026-06-28",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0xcbb18b7d1bd55d5a90db50633df241a99c0c17ab5c7c1f5db3df9333918c7e12",
+      "active_scope_caip2": ["eip155:1", "eip155:146", "eip155:43114", "eip155:56", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x2A41E3A2a52B96DEB5cE863c4271dC104EF3074A",
+      "reviewed_registration_tx": "0xcbb18b7d1bd55d5a90db50633df241a99c0c17ab5c7c1f5db3df9333918c7e12",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0xcbb18b7d1bd55d5a90db50633df241a99c0c17ab5c7c1f5db3df9333918c7e12", "agreement": "0x2a41e3a2a52b96deb5ce863c4271dc104ef3074a", "chain": "eip155:1", "url": "https://etherscan.io/tx/0xcbb18b7d1bd55d5a90db50633df241a99c0c17ab5c7c1f5db3df9333918c7e12"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-06-29T16:00:03.187233Z"
+    },
+    "immunefi": {
+      "name": "Immunefi",
+      "relationship": "partner-platform",
+      "entity": "Immunefi",
+      "original_adoption_date": null,
+      "scope_first_registration_date": null,
+      "status": "not registered",
+      "notes": "",
+      "evidence_url": "https://immunefi.com/bug-bounty/immunefi/safe-harbor/",
+      "active_scope_caip2": ["eip155:1"],
+      "reviewed_reference": "safeHarborAgreements/immunefi-immunefi",
+      "reviewed_registration_tx": null,
+      "indexed_registration_status": null,
+      "verified_active_by_date": "2024-07-14",
+      "reviewed_registry_chain": null,
+      "reviewed_agreement_updated_at": "2025-07-15T18:31:50.516939Z"
+    },
+    "inverse-finance": {
+      "name": "Inverse Finance",
+      "relationship": "direct",
+      "entity": "Inverse Finance",
+      "original_adoption_date": "2025-03-11",
+      "scope_first_registration_date": "2025-03-11",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x40313d1cccb9f3553a97e1b5d4c43e07cf3b538d7539976fdc6964949ea74b88",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:42161", "eip155:56", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x40313d1cccb9f3553a97e1b5d4c43e07cf3b538d7539976fdc6964949ea74b88",
+      "reviewed_registration_tx": "0x40313d1cccb9f3553a97e1b5d4c43e07cf3b538d7539976fdc6964949ea74b88",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V1"],
+      "current_registrations": [
+        {"tx": "0x40313d1cccb9f3553a97e1b5d4c43e07cf3b538d7539976fdc6964949ea74b88", "agreement": "0x2fac2f55cbb6fadacade169466eaeff078017e23", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x40313d1cccb9f3553a97e1b5d4c43e07cf3b538d7539976fdc6964949ea74b88"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2025-08-05T18:05:41.279807Z"
+    },
+    "kleidi": {
+      "name": "Kleidi",
+      "relationship": "direct",
+      "entity": "Kleidi",
+      "original_adoption_date": "2026-02-12",
+      "scope_first_registration_date": "2026-02-12",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x52dc2079cd6ec435ef77412e44facd9ba0dc5021b4843ea34c2c165f23628474",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x52dc2079cd6ec435ef77412e44facd9ba0dc5021b4843ea34c2c165f23628474",
+      "reviewed_registration_tx": "0x52dc2079cd6ec435ef77412e44facd9ba0dc5021b4843ea34c2c165f23628474",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x52dc2079cd6ec435ef77412e44facd9ba0dc5021b4843ea34c2c165f23628474", "agreement": "0x854b42e4dde7f7f4527a4c0139ea128511fa5e0a", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x52dc2079cd6ec435ef77412e44facd9ba0dc5021b4843ea34c2c165f23628474"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 50000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:03.437234Z"
+    },
+    "lazy-summer-protocol": {
+      "name": "Lazy Summer",
+      "relationship": "direct",
+      "entity": "Lazy Summer",
+      "original_adoption_date": "2026-03-23",
+      "scope_first_registration_date": "2026-03-23",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://basescan.org/tx/0x7bcd2df95740deac4444305016902203638e195f7a4dc2f537842c76b3dc4330",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:130", "eip155:146", "eip155:42161", "eip155:8453", "eip155:999"],
+      "reviewed_reference": "safeHarborAgreements/0xC1698C5D9D169146712B0397F9F8315Ca8a8638E",
+      "reviewed_registration_tx": "0x7bcd2df95740deac4444305016902203638e195f7a4dc2f537842c76b3dc4330",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x7bcd2df95740deac4444305016902203638e195f7a4dc2f537842c76b3dc4330", "agreement": "0xc1698c5d9d169146712b0397f9f8315ca8a8638e", "chain": "eip155:8453", "url": "https://basescan.org/tx/0x7bcd2df95740deac4444305016902203638e195f7a4dc2f537842c76b3dc4330"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 100000},
+      "reviewed_registry_chain": 8453,
+      "reviewed_agreement_updated_at": "2026-03-23T22:23:34.851229Z"
+    },
+    "lido": {
+      "name": "Lido",
+      "relationship": "governance-adopted-unregistered",
+      "entity": "Lido",
+      "original_adoption_date": "2025-12-19",
+      "scope_first_registration_date": null,
+      "status": "not registered",
+      "notes": "Governance approved a deployed agreement without a verified registry registration.",
+      "evidence_url": "https://research.lido.fi/t/proposal-adopt-the-seal-safe-harbor-agreement/10940",
+      "active_scope_caip2": ["eip155:1"],
+      "reviewed_reference": "safeHarborAgreements/json-lido-1766384043",
+      "reviewed_registration_tx": null,
+      "indexed_registration_status": null,
+      "bounty_terms": {"percentage": 10, "cap_usd": 2000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2025-12-22T06:14:02.683689Z"
+    },
+    "makina": {
+      "name": "Makina",
+      "relationship": "partner-platform",
+      "entity": "Makina",
+      "original_adoption_date": null,
+      "scope_first_registration_date": null,
+      "status": "not registered",
+      "notes": "Cantina terms do not enumerate every scoped chain.",
+      "evidence_url": "https://cantina.xyz/bounties/4e88f4df-c483-47d3-8d78-b9d7cc67be73",
+      "active_scope_caip2": [],
+      "reviewed_reference": "safeHarborAgreements/cantina-4e88f4df-c483-47d3-8d78-b9d7cc67be73",
+      "reviewed_registration_tx": null,
+      "indexed_registration_status": null,
+      "verified_active_by_date": "2025-11-08",
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": null,
+      "reviewed_agreement_updated_at": "2025-12-08T20:34:24.025151Z"
+    },
+    "monolith-market": {
+      "name": "Monolith",
+      "relationship": "direct",
+      "entity": "Inverse Finance",
+      "original_adoption_date": "2025-03-11",
+      "scope_first_registration_date": "2026-05-17",
+      "status": "active",
+      "notes": "Separate agreement under Inverse Finance governance.",
+      "evidence_url": "https://etherscan.io/tx/0x40313d1cccb9f3553a97e1b5d4c43e07cf3b538d7539976fdc6964949ea74b88",
+      "active_scope_caip2": ["eip155:1"],
+      "reviewed_reference": "safeHarborAgreements/0x7fb1970F81aCAa1A39f55c92609CE729b0D6f1C0",
+      "reviewed_registration_tx": "0x19d5d922463fe3a1f598d148659f20bc0a12126777a1d440b74e8147d66cddf1",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x19d5d922463fe3a1f598d148659f20bc0a12126777a1d440b74e8147d66cddf1", "agreement": "0x7fb1970f81acaa1a39f55c92609ce729b0d6f1c0", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x19d5d922463fe3a1f598d148659f20bc0a12126777a1d440b74e8147d66cddf1"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "parent_slug": "inverse-finance",
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-18T16:29:33.073099Z"
+    },
+    "navi": {
+      "name": "NAVI",
+      "relationship": "direct",
+      "entity": "NAVI",
+      "original_adoption_date": "2026-11-16",
+      "scope_first_registration_date": "2026-11-16",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x55475d87c7b1308ae2bd0289333f4cda35591eee4bb603f07e69dc0844e15555",
+      "active_scope_caip2": ["sui:mainnet"],
+      "reviewed_reference": null,
+      "reviewed_registration_tx": null,
+      "indexed_registration_status": null,
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x55475d87c7b1308ae2bd0289333f4cda35591eee4bb603f07e69dc0844e15555", "agreement": "0x4b52ef18651509bc0e3d0fe4a847a97271c30c7a", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x55475d87c7b1308ae2bd0289333f4cda35591eee4bb603f07e69dc0844e15555"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 300000}
+    },
+    "origin-protocol": {
+      "name": "Origin Protocol",
+      "relationship": "partner-platform",
+      "entity": "Origin Protocol",
+      "original_adoption_date": null,
+      "scope_first_registration_date": null,
+      "status": "not registered",
+      "notes": "",
+      "evidence_url": "https://immunefi.com/bug-bounty/originprotocol/safe-harbor/",
+      "active_scope_caip2": ["eip155:1", "eip155:8453", "eip155:146"],
+      "reviewed_reference": "safeHarborAgreements/immunefi-originprotocol",
+      "reviewed_registration_tx": null,
+      "indexed_registration_status": null,
+      "verified_active_by_date": "2025-05-26",
+      "reviewed_registry_chain": null,
+      "reviewed_agreement_updated_at": "2025-07-15T17:40:01.227697Z"
+    },
+    "pancakeswap": {
+      "name": "PancakeSwap",
+      "relationship": "direct",
+      "entity": "PancakeSwap",
+      "original_adoption_date": "2025-06-27",
+      "scope_first_registration_date": "2025-06-27",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://bscscan.com/tx/0x9c95d1890a99736063f471f6b9c2be45b38430adc0d706d73f154dd62502e978",
+      "active_scope_caip2": ["eip155:1", "eip155:1101", "eip155:143", "eip155:204", "eip155:324", "eip155:42161", "eip155:56", "eip155:59144", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x9c95d1890a99736063f471f6b9c2be45b38430adc0d706d73f154dd62502e978",
+      "reviewed_registration_tx": "0x9c95d1890a99736063f471f6b9c2be45b38430adc0d706d73f154dd62502e978",
+      "reviewed_agreement_address": "0x2f6748580b200b9b2ace5774edc2657ff7ccc56b",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x7f4ef22e1d0b50efa19b969d022df60f12770bdd187854d23c1cdc38361d86f9", "agreement": "0x234475486574d9f6ab6989166aa99990989cdf7e", "chain": "eip155:56", "url": "https://bscscan.com/tx/0x7f4ef22e1d0b50efa19b969d022df60f12770bdd187854d23c1cdc38361d86f9"}
+      ],
+      "bounty_terms": {"percentage": 5, "cap_usd": 1000000},
+      "reviewed_registry_chain": 56,
+      "reviewed_agreement_updated_at": "2025-08-05T18:03:52.057112Z"
+    },
+    "pareto-credit": {
+      "name": "Pareto Credit",
+      "relationship": "direct",
+      "entity": "Pareto",
+      "original_adoption_date": "2025-08-11",
+      "scope_first_registration_date": "2025-08-11",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x192f4b2a6d0b0f0c2dcd26549926861080b52844af02c439c722ad3a2c1cc393",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:137", "eip155:42161"],
+      "reviewed_reference": "safeHarborAgreements/0x192f4b2a6d0b0f0c2dcd26549926861080b52844af02c439c722ad3a2c1cc393",
+      "reviewed_registration_tx": "0x192f4b2a6d0b0f0c2dcd26549926861080b52844af02c439c722ad3a2c1cc393",
+      "reviewed_agreement_address": "0xeca050f53ee4ecbc039dd07cb4fb785641521707",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0xeca050f53ee4ecbc039dd07cb4fb785641521707", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 50000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:04.574653Z"
+    },
+    "pendle": {
+      "name": "Pendle",
+      "relationship": "direct",
+      "entity": "Pendle",
+      "original_adoption_date": "2025-03-17",
+      "scope_first_registration_date": "2025-03-17",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0xe8978b597a3ed57487e247e91f482fdfe627184eda06ee95b69e5f86f5f6c1b1",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:146", "eip155:42161", "eip155:5000", "eip155:56", "eip155:80094", "eip155:8453", "eip155:9745", "eip155:999"],
+      "reviewed_reference": "safeHarborAgreements/0x618cb1c0823fd112089d2db44674e4367ba698228ced5d7d38fde5cf21809432",
+      "reviewed_registration_tx": "0x618cb1c0823fd112089d2db44674e4367ba698228ced5d7d38fde5cf21809432",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x618cb1c0823fd112089d2db44674e4367ba698228ced5d7d38fde5cf21809432", "agreement": "0xf36c0d903f983a53bcede4de18ce9e145ff5ab78", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x618cb1c0823fd112089d2db44674e4367ba698228ced5d7d38fde5cf21809432"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 2000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:05.133658Z"
+    },
+    "polymarket": {
+      "name": "Polymarket",
+      "relationship": "direct",
+      "entity": "Polymarket",
+      "original_adoption_date": "2024-10-19",
+      "scope_first_registration_date": "2024-10-19",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://polygonscan.com/tx/0x62a554a7a8f8a7ab49f41b4df5b72eea6ca30680adc2f61f608d3c2d47296685",
+      "active_scope_caip2": ["eip155:137"],
+      "reviewed_reference": "safeHarborAgreements/0x62a554a7a8f8a7ab49f41b4df5b72eea6ca30680adc2f61f608d3c2d47296685",
+      "reviewed_registration_tx": "0x62a554a7a8f8a7ab49f41b4df5b72eea6ca30680adc2f61f608d3c2d47296685",
+      "reviewed_agreement_address": "0x2f6748580b200b9b2ace5774edc2657ff7ccc56b",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x01d0dbac0768d9ad79c08a720e8baa41d0bb5ad4baa6a3b6216a29e36a1d06bb", "agreement": "0x2f6748580b200b9b2ace5774edc2657ff7ccc56b", "chain": "eip155:137", "url": "https://polygonscan.com/tx/0x01d0dbac0768d9ad79c08a720e8baa41d0bb5ad4baa6a3b6216a29e36a1d06bb"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 137,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:10.171168Z"
+    },
+    "quickswap": {
+      "name": "Quickswap",
+      "relationship": "direct",
+      "entity": "QuickSwap",
+      "original_adoption_date": "2026-01-23",
+      "scope_first_registration_date": "2026-01-23",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://polygonscan.com/tx/0xc028f11677c0d79ef2c2f3eeb5b62e02b91ddf106b1c27f77207929f7398be32",
+      "active_scope_caip2": ["eip155:1101", "eip155:13371", "eip155:137", "eip155:169", "eip155:1868", "eip155:196", "eip155:2000", "eip155:3776", "eip155:5031", "eip155:5888", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0xc028f11677c0d79ef2c2f3eeb5b62e02b91ddf106b1c27f77207929f7398be32",
+      "reviewed_registration_tx": "0xc028f11677c0d79ef2c2f3eeb5b62e02b91ddf106b1c27f77207929f7398be32",
+      "reviewed_agreement_address": "0x3a5d09ecdff8b009787b9394c76c21f1899f6fb0",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x01d0dbac0768d9ad79c08a720e8baa41d0bb5ad4baa6a3b6216a29e36a1d06bb", "agreement": "0x3a5d09ecdff8b009787b9394c76c21f1899f6fb0", "chain": "eip155:137", "url": "https://polygonscan.com/tx/0x01d0dbac0768d9ad79c08a720e8baa41d0bb5ad4baa6a3b6216a29e36a1d06bb"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 137,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:07.534163Z"
+    },
+    "recoup": {
+      "name": "Recoup",
+      "relationship": "direct",
+      "entity": "Recoup",
+      "original_adoption_date": "2026-10-14",
+      "scope_first_registration_date": "2026-10-14",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://basescan.org/tx/0x878e333cbf74b1f9508b873ab7c33044799dd434995474f93530124ed5bcbf4b",
+      "active_scope_caip2": ["eip155:8453"],
+      "reviewed_reference": null,
+      "reviewed_registration_tx": null,
+      "indexed_registration_status": null,
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x878e333cbf74b1f9508b873ab7c33044799dd434995474f93530124ed5bcbf4b", "agreement": "0xb0ffcb4b7a69d2116ee9f5a1eb6c666b2fa9855c", "chain": "eip155:8453", "url": "https://basescan.org/tx/0x878e333cbf74b1f9508b873ab7c33044799dd434995474f93530124ed5bcbf4b"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 2500}
+    },
+    "reserve-protocol": {
+      "name": "Reserve",
+      "relationship": "direct",
+      "entity": "Reserve",
+      "original_adoption_date": "2026-04-30",
+      "scope_first_registration_date": "2026-04-30",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x7909c90999975d7be13475fc038b4d7c0a2b6874b301dacac790448cc20a024e",
+      "active_scope_caip2": ["eip155:1", "eip155:56", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x2Ad38A2063b586254f6f3a5da49aF8EEEF7F944F",
+      "reviewed_registration_tx": "0x7909c90999975d7be13475fc038b4d7c0a2b6874b301dacac790448cc20a024e",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x7909c90999975d7be13475fc038b4d7c0a2b6874b301dacac790448cc20a024e", "agreement": "0x2ad38a2063b586254f6f3a5da49af8eeef7f944f", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x7909c90999975d7be13475fc038b4d7c0a2b6874b301dacac790448cc20a024e"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 10000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:01.872320Z"
+    },
+    "rheo": {
+      "name": "Rheo",
+      "relationship": "direct",
+      "entity": "Rheo",
+      "original_adoption_date": "2025-11-28",
+      "scope_first_registration_date": "2025-11-28",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x29f24a3355b096a2bfa3eda7cee1dae32e58b8b0ca326d628ffff69e1f35da0e",
+      "active_scope_caip2": ["eip155:1", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x29f24a3355b096a2bfa3eda7cee1dae32e58b8b0ca326d628ffff69e1f35da0e",
+      "reviewed_registration_tx": "0x29f24a3355b096a2bfa3eda7cee1dae32e58b8b0ca326d628ffff69e1f35da0e",
+      "reviewed_agreement_address": "0xe0d39b371d198e05ff60a6d635ffc47c110d5f1f",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0xe0d39b371d198e05ff60a6d635ffc47c110d5f1f", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 50000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:01.500536Z"
+    },
+    "sandclock": {
+      "name": "SandClock",
+      "relationship": "direct",
+      "entity": "SandClock",
+      "original_adoption_date": "2024-10-31",
+      "scope_first_registration_date": "2024-10-31",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x21db4820e14684476ddbf12cde524f4147066646097fcdfcc35a47016f08715e",
+      "active_scope_caip2": ["eip155:1"],
+      "reviewed_reference": "safeHarborAgreements/0x21db4820e14684476ddbf12cde524f4147066646097fcdfcc35a47016f08715e",
+      "reviewed_registration_tx": "0x21db4820e14684476ddbf12cde524f4147066646097fcdfcc35a47016f08715e",
+      "reviewed_agreement_address": "0x0768ef3d2fd5ace308e30e0735377447f8a13c3c",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0x0768ef3d2fd5ace308e30e0735377447f8a13c3c", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:04.948138Z"
+    },
+    "silo-finance": {
+      "name": "Silo Finance",
+      "relationship": "direct",
+      "entity": "Silo Finance",
+      "original_adoption_date": "2024-10-23",
+      "scope_first_registration_date": "2024-10-23",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0xf204069f4ec135423ad45dc451674334fdb03c876e4ae28290cee49742f50a8c",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:146", "eip155:42161", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0xf204069f4ec135423ad45dc451674334fdb03c876e4ae28290cee49742f50a8c",
+      "reviewed_registration_tx": "0xf204069f4ec135423ad45dc451674334fdb03c876e4ae28290cee49742f50a8c",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V1", "V3"],
+      "current_registrations": [
+        {"tx": "0xf204069f4ec135423ad45dc451674334fdb03c876e4ae28290cee49742f50a8c", "agreement": "0x2f6748580b200b9b2ace5774edc2657ff7ccc56b", "chain": "eip155:1", "url": "https://etherscan.io/tx/0xf204069f4ec135423ad45dc451674334fdb03c876e4ae28290cee49742f50a8c"},
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0x4bfd964ddcd745bed4d002d36380da293e0ac507", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:13.966066Z"
+    },
+    "singularity": {
+      "name": "Singularity",
+      "relationship": "direct",
+      "entity": "Singularity",
+      "original_adoption_date": "2025-06-02",
+      "scope_first_registration_date": "2025-06-02",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x2794f97d1a45fdd50e4bd2f3b47403d96e240ab956af2cf0e77cc56463e369ce",
+      "active_scope_caip2": ["eip155:1", "eip155:42161", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x2794f97d1a45fdd50e4bd2f3b47403d96e240ab956af2cf0e77cc56463e369ce",
+      "reviewed_registration_tx": "0x2794f97d1a45fdd50e4bd2f3b47403d96e240ab956af2cf0e77cc56463e369ce",
+      "reviewed_agreement_address": "0x0cc2fe3270b1f6f185c96c392fcf1f8982cafac6",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0x0cc2fe3270b1f6f185c96c392fcf1f8982cafac6", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 2000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:01.138345Z"
+    },
+    "sky": {
+      "name": "Sky",
+      "relationship": "direct",
+      "entity": "Sky",
+      "original_adoption_date": "2026-03-14",
+      "scope_first_registration_date": "2026-03-14",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0xd8986484a5b863e5f159889b25a6b434b5045405bf648db2223534dc49d01744",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:130", "eip155:42161", "eip155:43114", "eip155:8453", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"],
+      "reviewed_reference": "safeHarborAgreements/0xd8986484a5b863e5f159889b25a6b434b5045405bf648db2223534dc49d01744",
+      "reviewed_registration_tx": "0xd8986484a5b863e5f159889b25a6b434b5045405bf648db2223534dc49d01744",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0xd8986484a5b863e5f159889b25a6b434b5045405bf648db2223534dc49d01744", "agreement": "0xf17bb418b4ec251f300aa3517cb37349f17697a1", "chain": "eip155:1", "url": "https://etherscan.io/tx/0xd8986484a5b863e5f159889b25a6b434b5045405bf648db2223534dc49d01744"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 10000000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:37:07.962027Z"
+    },
+    "uniswap": {
+      "name": "Uniswap",
+      "relationship": "direct",
+      "entity": "Uniswap",
+      "original_adoption_date": "2025-01-29",
+      "scope_first_registration_date": "2025-01-29",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://etherscan.io/tx/0x7b6f2def45d29a4d4682f3fbda89537b6f1f96c1c4e58dbcf4f53c56e7848e22",
+      "active_scope_caip2": ["eip155:1", "eip155:10", "eip155:100", "eip155:1101", "eip155:1284", "eip155:1329", "eip155:137", "eip155:167000", "eip155:169", "eip155:288", "eip155:30", "eip155:314", "eip155:324", "eip155:42161", "eip155:42220", "eip155:43114", "eip155:480", "eip155:5000", "eip155:534352", "eip155:56", "eip155:59144", "eip155:690", "eip155:7777777", "eip155:81457", "eip155:8453"],
+      "reviewed_reference": "safeHarborAgreements/0x7b6f2def45d29a4d4682f3fbda89537b6f1f96c1c4e58dbcf4f53c56e7848e22",
+      "reviewed_registration_tx": "0x7b6f2def45d29a4d4682f3fbda89537b6f1f96c1c4e58dbcf4f53c56e7848e22",
+      "reviewed_agreement_address": "0x45e509bea7b102f8a9889a70c89d4ef25725c5c6",
+      "indexed_registration_status": "superseded",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6", "agreement": "0x45e509bea7b102f8a9889a70c89d4ef25725c5c6", "chain": "eip155:1", "url": "https://etherscan.io/tx/0x8f0a154f18156a281ccac6a9dfa26c9dd1b7bb66d937852a10174ce6b86103c6"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 2250000},
+      "reviewed_registry_chain": 1,
+      "reviewed_agreement_updated_at": "2026-05-04T02:36:10.761088Z"
+    },
+    "zksync-era-txbridge": {
+      "name": "zkSync Era txBridge",
+      "relationship": "direct",
+      "entity": "ZKsync",
+      "original_adoption_date": "2025-01-31",
+      "scope_first_registration_date": "2025-01-31",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://explorer.zksync.io/tx/0x6a38f94c08232431d064e309973096bf6c502c98ebe5dd023f70224c46e27912",
+      "active_scope_caip2": ["eip155:1", "eip155:324"],
+      "reviewed_reference": "safeHarborAgreements/0x6a38f94c08232431d064e309973096bf6c502c98ebe5dd023f70224c46e27912",
+      "reviewed_registration_tx": "0x6a38f94c08232431d064e309973096bf6c502c98ebe5dd023f70224c46e27912",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V1"],
+      "current_registrations": [
+        {"tx": "0x6a38f94c08232431d064e309973096bf6c502c98ebe5dd023f70224c46e27912", "agreement": "0xaa61c52e9abba2126807c0bc8b4b3412923f2a94", "chain": "eip155:324", "url": "https://explorer.zksync.io/tx/0x6a38f94c08232431d064e309973096bf6c502c98ebe5dd023f70224c46e27912"}
+      ],
+      "bounty_terms": {"percentage": 10, "cap_usd": 1000000},
+      "reviewed_registry_chain": 324,
+      "reviewed_agreement_updated_at": "2025-08-05T18:05:07.054019Z"
+    }
+  },
+  "discontinued_chains": {
+    "eip155:1101": "https://forum.polygon.technology/t/polygon-zkevm-mainnet-beta-sunset-claim-your-funds/21856",
+    "eip155:81457": "https://x.com/blast/status/2106032805280891073",
+    "eip155:255": "https://x.com/kroma_network/status/1936692354603520198",
+    "eip155:5": "https://blog.ethereum.org/2023/11/30/goerli-lts-update"
+  },
+  "registry": {
+    "versions": [
+      {
+        "label": "V1",
+        "contract_version": "1.0.0",
+        "deployments": [
+          {
+            "caip2": "eip155:1",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:10",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:56",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:100",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:137",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:1101",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:8453",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:42161",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:43114",
+            "address": "0x8f72fcf695523a6fc7dd97eafdd7a083c386b7b6"
+          },
+          {
+            "caip2": "eip155:324",
+            "address": "0x5f5eec1a37f42883df9dacdab11985467f813877"
+          }
+        ]
+      },
+      {
+        "label": "V1.1",
+        "contract_version": "1.1.0",
+        "deployments": [
+          {
+            "caip2": "eip155:1",
+            "address": "0x1eacd100b0546e433fbf4d773109cad482c34686"
+          },
+          {
+            "caip2": "eip155:56",
+            "address": "0x1eacd100b0546e433fbf4d773109cad482c34686"
+          },
+          {
+            "caip2": "eip155:137",
+            "address": "0x1eacd100b0546e433fbf4d773109cad482c34686"
+          }
+        ]
+      },
+      {
+        "label": "V3",
+        "contract_version": "3.0.0",
+        "deployments": [
+          {
+            "caip2": "eip155:1",
+            "address": "0x326733493e143b8904716e7a64a9f4fb6a185a2c"
+          },
+          {
+            "caip2": "eip155:56",
+            "address": "0x326733493e143b8904716e7a64a9f4fb6a185a2c"
+          },
+          {
+            "caip2": "eip155:137",
+            "address": "0x326733493e143b8904716e7a64a9f4fb6a185a2c"
+          },
+          {
+            "caip2": "eip155:8453",
+            "address": "0x326733493e143b8904716e7a64a9f4fb6a185a2c"
+          }
+        ]
+      }
+    ],
+    "source": "https://github.com/security-alliance/safe-harbor/blob/78ba9237377a9622439cbab41a5336673cea1b92/README.md#v3-contract-addresses",
+    "additional_mainnets": [
+      "eip155:42170"
+    ],
+    "testnets": [
+      "eip155:11155111",
+      "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+    ]
+  },
+  "scope_coverage": "Lower bound from verified agreement scope. Dogechain (eip155:2000) is included; its operational status is unconfirmed."
+}

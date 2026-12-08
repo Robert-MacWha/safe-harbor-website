@@ -3,9 +3,16 @@
     import lockIcon from "$lib/images/database/lock.png";
     import moneyIcon from "$lib/images/database/money.png";
 
+    import RescueImpact from "$lib/components/rescue-impact.svelte";
+    import { adopterBreakdown, adopterTvlLabel } from "$lib/stats-labels";
     import { PrettyCurrency } from "$lib/currency";
+    import { protocolIcon } from "$lib/protocol-icon";
 
     let { data } = $props();
+    const stats = $derived(data.statistics);
+    const tvl = $derived(stats.aggregate_adopter_tvl);
+    const tvlLabel = $derived(adopterTvlLabel(tvl));
+    const breakdown = $derived(adopterBreakdown(stats));
 
     type SortCol = 'name' | 'tvl' | 'category' | 'kyc';
     let sortCol = $state<SortCol | null>(null);
@@ -27,132 +34,77 @@
 
 <div class="pt-4 mt-2"></div>
 
-{#await data.protocols}
-    <div class="hero mt-6 py-5">
-        <div class="container d-flex flex-column align-items-center text-center">
-            <div>
-                <h2 class="mb-4">SEAL Whitehat Safe Harbor</h2>
-            </div>
+<div class="hero mt-6 py-5">
+    <div class="container d-flex flex-column align-items-center text-center">
+        <div>
+            <h2 class="mb-4">SEAL Whitehat Safe Harbor</h2>
+        </div>
 
-            <div class="row w-100">
-                <div class="col-lg-2"></div>
-                <div class="col">
-                    <div class="row">
-                        <div class="col-10 col-md-6 mb-3 mx-auto">
-                            <div class="card flex-fill py-2 px-3 rounded text-start">
-                                <p class="mb-1">Protocols</p>
-                                <h4 class="mb-0">—</h4>
-                                <img src={lockIcon} class="card-img-top" alt="icon" />
-                            </div>
+        <div class="row w-100">
+            <div class="col-lg-2"></div>
+            <div class="col">
+                <div class="row">
+                    <div class="col-10 col-md-6 mb-3 mx-auto">
+                        <div
+                            class="card flex-fill py-2 px-3 rounded text-start"
+                        >
+                            <p class="mb-1">Active adopters</p>
+                            <h4 class="mb-0">{stats.active_adopters ?? "—"}</h4>
+                            <img
+                                src={lockIcon}
+                                class="card-img-top"
+                                alt="icon"
+                            />
                         </div>
-                        <div class="col-10 col-md-6 mb-3 mx-auto">
-                            <div class="card flex-fill py-2 px-3 rounded text-start">
-                                <p class="mb-1">Assets</p>
-                                <h4 class="mb-0">—</h4>
-                                <img src={moneyIcon} class="card-img-top" alt="icon" />
-                            </div>
+                    </div>
+                    <div class="col-10 col-md-6 mb-3 mx-auto">
+                        <div
+                            class="card flex-fill py-2 px-3 rounded text-start"
+                        >
+                            <p class="mb-1">{tvlLabel}</p>
+                            <h4 class="mb-0">{tvl.usd === null ? "—" : `$${PrettyCurrency(tvl.usd)}`}</h4>
+                            <img
+                                src={moneyIcon}
+                                class="card-img-top"
+                                alt="icon"
+                            />
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-2"></div>
             </div>
+            <div class="col-lg-2"></div>
+        </div>
+        <div class="mt-2">
+            <p class="mb-1">{stats.listings ?? "—"} database listings · {stats.active_chain_count} active scope chains</p>
+            <p class="mb-0 small">{breakdown}</p>
+            {#if stats.directory.status === "stale"}<p class="mb-0 small">Showing the last available directory snapshot.</p>{/if}
+            {#if stats.directory.missing_agreements.length}<p class="mb-0 small">Some indexed agreements are unavailable.</p>{/if}
         </div>
     </div>
+</div>
 
-    <div class="db">
-        <div class="container py-5">
-            <div class="overflow-x-auto overflow-y-hidden">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="p-3"><p class="mb-0">Protocol Name</p></th>
-                            <th scope="col" class="p-3"><p class="mb-0">TVL</p></th>
-                            <th scope="col" class="p-3"><p class="mb-0">Chain(s)</p></th>
-                            <th scope="col" class="p-3"><p class="mb-0">Category</p></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each { length: 5 } as _}
-                            <tr>
-                                <th scope="row" class="p-3"><div class="placeholder-row"></div></th>
-                                <td class="p-3"><div class="placeholder-row short"></div></td>
-                                <td class="p-3"><div class="placeholder-row short"></div></td>
-                                <td class="p-3"><div class="placeholder-row short"></div></td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-{:then protocols}
+<RescueImpact stats={stats.safe_harbor_rescues} />
+
+{#if data.protocols}
+    {@const protocols = data.protocols}
     {@const sorted = sortCol === null ? protocols : [...protocols].sort((a, b) => {
         let av: string | number, bv: string | number;
         if (sortCol === 'name')          { av = a.name;           bv = b.name; }
-        else if (sortCol === 'tvl')      { av = a.tvl;            bv = b.tvl; }
+        else if (sortCol === 'tvl')      { av = a.reportedTvl ?? -1; bv = b.reportedTvl ?? -1; }
         else if (sortCol === 'category') { av = a.category ?? '';  bv = b.category ?? ''; }
         else                             { av = a.safeHarborContent.agreementDetails?.bountyTerms?.identity ?? ''; bv = b.safeHarborContent.agreementDetails?.bountyTerms?.identity ?? ''; }
         if (av < bv) return sortDir === 'asc' ? -1 : 1;
         if (av > bv) return sortDir === 'asc' ? 1 : -1;
         return 0;
     })}
-    {@const scopedTVL = protocols.reduce((sum, p) => sum + p.tvl, 0)}
-
-    <div class="hero mt-6 py-5">
-        <div class="container d-flex flex-column align-items-center text-center">
-            <div>
-                <h2 class="mb-4">SEAL Whitehat Safe Harbor</h2>
-            </div>
-
-            <div class="row w-100">
-                <div class="col-lg-2"></div>
-                <div class="col">
-                    <div class="row">
-                        <div class="col-10 col-md-6 mb-3 mx-auto">
-                            <div
-                                class="card flex-fill py-2 px-3 rounded text-start"
-                            >
-                                <p class="mb-1">Protocols</p>
-                                <h4 class="mb-0">{protocols.length}</h4>
-                                <img
-                                    src={lockIcon}
-                                    class="card-img-top"
-                                    alt="icon"
-                                />
-                            </div>
-                        </div>
-                        <div class="col-10 col-md-6 mb-3 mx-auto">
-                            <div
-                                class="card flex-fill py-2 px-3 rounded text-start"
-                            >
-                                <p class="mb-1">Assets</p>
-                                <h4 class="mb-0">${PrettyCurrency(scopedTVL)}</h4>
-                                <img
-                                    src={moneyIcon}
-                                    class="card-img-top"
-                                    alt="icon"
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-2"></div>
-            </div>
-        </div>
-    </div>
-
     <div class="db">
         <div class="container py-5">
             <div class="overflow-x-auto overflow-y-hidden">
                 {#if protocols.length === 0}
                     <div class="text-center">
-                        <h3>No Adoptions Found</h3>
+                        <h3>No agreements available</h3>
                         <p>
-                            We're encountering a database issue, please check again
-                            in an hour or reference the <a
-                                href="https://github.com/security-alliance/safe-harbor"
-                                >on-chain database</a
-                            >.
+                            The directory currently has no available agreement records.
                         </p>
                     </div>
                 {:else}
@@ -186,12 +138,12 @@
                                 >
                                     <th scope="row" class="p-3"
                                         ><a
-                                            href="/database/{protocol.slug}"
+                                            href="/database/{protocol.id}"
                                             class="d-flex flex-row align-items-center"
                                         >
                                             {#if protocol.icon}
                                                 <img
-                                                    src={protocol.icon}
+                                                    src={protocolIcon(protocol.icon)}
                                                     alt="Icon"
                                                 />
                                             {/if}
@@ -201,11 +153,11 @@
                                         </a></th
                                     >
                                     <td class="p-3"
-                                        ><p>${PrettyCurrency(protocol.tvl)}</p></td
+                                        ><p>{protocol.reportedTvl === null ? "—" : `$${PrettyCurrency(protocol.reportedTvl)}`}</p></td
                                     >
                                     <td class="p-3">
                                         <div class="d-flex flex-row">
-                                            {#if protocol.safeHarborContent.agreementDetails.chains}
+                                            {#if protocol.safeHarborContent.version !== "cantina-1" && protocol.safeHarborContent.agreementDetails.chains}
                                                 {#if protocol.safeHarborContent.version === "seal-1"}
                                                     {#each protocol.safeHarborContent.agreementDetails.chains.slice(0, 6) as chain}
                                                         <ChainIcon
@@ -247,30 +199,15 @@
             </div>
         </div>
     </div>
-{:catch}
-    <div class="hero mt-6 py-5">
-        <div class="container d-flex flex-column align-items-center text-center">
-            <div>
-                <h2 class="mb-4">SEAL Whitehat Safe Harbor</h2>
-            </div>
-        </div>
-    </div>
-
+{:else}
     <div class="db">
         <div class="container py-5">
             <div class="text-center">
-                <h3>No Adoptions Found</h3>
-                <p>
-                    We're encountering a database issue, please check again
-                    in an hour or reference the <a
-                        href="https://github.com/security-alliance/safe-harbor"
-                        >on-chain database</a
-                    >.
-                </p>
+                <h3>Agreement directory temporarily unavailable</h3>
             </div>
         </div>
     </div>
-{/await}
+{/if}
 
 <style>
     .hero {
@@ -280,6 +217,7 @@
 
         .card {
             position: relative;
+            padding-right: 65px !important;
             border: 1px solid #b9d6ff;
             .card-img-top {
                 width: 40px;
@@ -355,15 +293,5 @@
     .sort-icon { opacity: 0.5; font-size: 0.85em; }
     th.sort-col:hover .sort-icon { opacity: 1; }
 
-    .placeholder-row {
-        height: 1em;
-        background: #e0e7ef;
-        border-radius: 4px;
-        width: 120px;
-        opacity: 0.5;
-    }
 
-    .placeholder-row.short {
-        width: 60px;
-    }
 </style>

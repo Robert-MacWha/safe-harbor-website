@@ -1,19 +1,45 @@
-protocol: Balancer
-whitehat: BitFinding
+protocol: Balancer V2
+whitehat: "BitFinding"
 date: 2025-11-03
+return_date: 2025-11-04
 chain: 1
-report: https://forum.balancer.fi/t/rfc-distribution-of-rescued-funds-from-balancer-v2-november-3rd-2025-attacks/6883
-value: 975000
+incident_id: balancer-v2-2025-11-03
+report: https://forum.balancer.fi/t/6883
+note: "Realized underlying amounts credited to Balancer; intermediate pool shares are excluded. BIP-892 includes weETH and rETH, osETH return, and combined WETH; 0xcb48... is an additional documented inflow."
+safe_harbor: true
+classification: confirmed_safe_harbor
+gross_usd: 1075525.41
+returned_usd: 1075525.41
+bounty_usd: 107552.54
+net_usd: 967972.87
+bounty_method: "paid separately in kind"
 value_tokens:
-  - WETH: 135.856
-  - wstETH: 10.956
-  - osETH: 105.21
+  - wstETH: "10.956795326731383128"
+  - rETH: "6.225119272163926053"
+  - WETH: "136.000911728966261966"
+  - weETH: "6.616522876650740387"
+  - osETH: "105.208208417525687999"
+returned_tokens:
+  - wstETH: "10.956795326731383128"
+  - rETH: "6.225119272163926053"
+  - WETH: "136.000911728966261966"
+  - weETH: "6.616522876650740387"
+  - osETH: "105.208208417525687999"
+bounty_tokens:
+  - wstETH: "1.095679532673138312"
+  - rETH: "0.622511927216392605"
+  - WETH: "13.600091172896626196"
+  - weETH: "0.661652287665074038"
+  - osETH: "10.520820841752568799"
 whitehat_transactions:
   - https://etherscan.io/tx/0x0d6f2d90c543e137b59318d6c557f772fa638da757c2c8c095c7076d6fbb159d
   - https://etherscan.io/tx/0xaa52c3a7a0d5264a08d0447c8141274ff6e73e9c2560e3b686f4e4a9854d77ec
+  - https://etherscan.io/tx/0xcb48c71fc5d0365ea016cdde872e0bc9044c9f95d0fb3ab53c8f11bbff562fab
 recovery_transactions:
-  - https://etherscan.io/tx/0x1c20be7a609b53011cc569fc33d04ace7a4616de6efbf1c7bc1a72cd4f2909c9
-  - https://etherscan.io/tx/0xf6e3db8ff335aa3859ad2686a339920a718a5db64390cda1295f8f84fb7f7bed
-  - https://etherscan.io/tx/0x4936c50c99bc07d1023b095bd7158ee1100117b75c66b0a7523984e4618756a4
   - https://etherscan.io/tx/0x18fccc83a078ab75ba671789a8d895a8342693e2e6905c45ab4b0be4ec0e973b
-safe_harbor: true
+  - https://etherscan.io/tx/0x1c20be7a609b53011cc569fc33d04ace7a4616de6efbf1c7bc1a72cd4f2909c9
+  - https://etherscan.io/tx/0x4936c50c99bc07d1023b095bd7158ee1100117b75c66b0a7523984e4618756a4
+  - https://etherscan.io/tx/0x60687df48ac95b49e3952c6bb8a5f08b6d9959b26e6f56d24319c6499fd475ce
+  - https://etherscan.io/tx/0xf6e3db8ff335aa3859ad2686a339920a718a5db64390cda1295f8f84fb7f7bed
+bounty_transactions:
+  - https://etherscan.io/tx/0xaa0de3c2eac83bac2c3c5b78e0ae31aaddab2d7bcc45913b2210b697b535d688

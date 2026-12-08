@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Rescue } from "$lib/rescues";
 
-    let { rescue, columns }: { rescue: Rescue; columns: number } = $props();
+    let { rescue }: { rescue: Rescue } = $props();
 
     function money(value: number | undefined) {
         return value === undefined ? "—" : new Intl.NumberFormat("en-US", {
@@ -12,7 +12,7 @@
 </script>
 
 <tr class="rescue-details">
-    <td colspan={columns} class="p-3">
+    <td colspan="6" class="p-3">
         {#if rescue.report}
             <div class="section mb-3">
                 <h6 class="fw-semibold mb-2">Report</h6>
@@ -37,6 +37,9 @@
         {/if}
 
         {#if rescue.safe_harbor}
+            {#if rescue.return_date}
+                <p>First return <time>{rescue.return_date}</time></p>
+            {/if}
             <dl class="row section mb-3">
                 <div class="col"><dt>Gross rescued</dt><dd>{money(rescue.gross_usd)}</dd></div>
                 <div class="col"><dt>Returned</dt><dd>{money(rescue.returned_usd)}</dd></div>

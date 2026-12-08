@@ -17,37 +17,25 @@
 </svelte:head>
 
 <div class="db pb-1">
-    {#if adoption?.firstAdoption || indexedTermsNeedReview}
+    {#if adoption?.registrationStatus === "superseded"}
         <div class="container pt-4">
-            {#if adoption?.firstAdoption}
-                <p class="mb-1">First adoption by {adoption.entity} on <time>{adoption.firstAdoption}</time>.</p>
-            {/if}
-            {#if adoption?.registrationStatus === "superseded"}
+            <p class="mb-1"><a href={adoption.registrationUrl}>Current registration</a></p>
+            {#if adoption.snapshotBounty}
                 <p class="mb-1">
-                    This entire indexed agreement is historical. See the
-                    <a href={adoption.registrationUrl}>registration verified on {adoption.date}</a>.
+                    {[adoption.snapshotBounty.percentage].flat().map(value => `${value}%`).join(", ")} bounty ·
+                    {[adoption.snapshotBounty.cap_usd].flat().map(value => usd.format(value)).join(", ")} individual cap
                 </p>
-                {#if adoption.snapshotBounty}
-                    <p class="mb-1">
-                        Verified on {adoption.date}:
-                        {[adoption.snapshotBounty.percentage].flat().map(value => `${value}%`).join(", ")} bounty,
-                        {[adoption.snapshotBounty.cap_usd].flat().map(value => usd.format(value)).join(", ")} individual cap.
-                    </p>
-                {/if}
-            {:else if indexedTermsNeedReview}
-                {#if adoption?.registrationStatus === "governance-adopted-unregistered"}
-                    <p class="mb-1">Governance adoption with a deployed agreement and no verified registry registration.</p>
-                {/if}
-                <p class="mb-1">Unverified indexed agreement terms{adoption?.indexedAt ? ` as of ${adoption.indexedAt} UTC` : ""}.</p>
             {/if}
         </div>
-    {/if}
-    {#if adoption?.registrationStatus === "superseded"}
         <details class="container py-2">
             <summary>Historical indexed agreement</summary>
             {@render agreement()}
         </details>
     {:else}
+        {#if indexedTermsNeedReview}
+            <p class="container pt-4 mb-0">{adoption?.registrationStatus === "governance-adopted-unregistered"
+                ? "Governance-adopted · Unverified indexed terms" : "Unverified indexed terms"}</p>
+        {/if}
         {@render agreement()}
     {/if}
 </div>

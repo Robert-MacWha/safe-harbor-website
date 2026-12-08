@@ -3,16 +3,12 @@
     import lockIcon from "$lib/images/database/lock.png";
     import moneyIcon from "$lib/images/database/money.png";
 
-    import RescueImpact from "$lib/components/rescue-impact.svelte";
-    import { adopterBreakdown, adopterTvlLabel } from "$lib/stats-labels";
     import { PrettyCurrency } from "$lib/currency";
     import { protocolIcon } from "$lib/protocol-icon";
 
     let { data } = $props();
     const stats = $derived(data.statistics);
-    const tvl = $derived(stats.aggregate_adopter_tvl);
-    const tvlLabel = $derived(adopterTvlLabel(tvl));
-    const breakdown = $derived(adopterBreakdown(stats));
+    const tvl = $derived(stats.aggregate_adopter_tvl.usd);
 
     type SortCol = 'name' | 'tvl' | 'category' | 'kyc';
     let sortCol = $state<SortCol | null>(null);
@@ -48,7 +44,7 @@
                         <div
                             class="card flex-fill py-2 px-3 rounded text-start"
                         >
-                            <p class="mb-1">Active adopters</p>
+                            <p class="mb-1">Protocols</p>
                             <h4 class="mb-0">{stats.active_adopters ?? "—"}</h4>
                             <img
                                 src={lockIcon}
@@ -61,8 +57,8 @@
                         <div
                             class="card flex-fill py-2 px-3 rounded text-start"
                         >
-                            <p class="mb-1">{tvlLabel}</p>
-                            <h4 class="mb-0">{tvl.usd === null ? "—" : `$${PrettyCurrency(tvl.usd)}`}</h4>
+                            <p class="mb-1">Assets</p>
+                            <h4 class="mb-0">{tvl === null ? "—" : `$${PrettyCurrency(tvl)}`}</h4>
                             <img
                                 src={moneyIcon}
                                 class="card-img-top"
@@ -74,16 +70,8 @@
             </div>
             <div class="col-lg-2"></div>
         </div>
-        <div class="mt-2">
-            <p class="mb-1">{stats.listings ?? "—"} database listings · {stats.active_chain_count} active scope chains</p>
-            <p class="mb-0 small">{breakdown}</p>
-            {#if stats.directory.status === "stale"}<p class="mb-0 small">Showing the last available directory snapshot.</p>{/if}
-            {#if stats.directory.missing_agreements.length}<p class="mb-0 small">Some indexed agreements are unavailable.</p>{/if}
-        </div>
     </div>
 </div>
-
-<RescueImpact stats={stats.safe_harbor_rescues} />
 
 {#if data.protocols}
     {@const protocols = data.protocols}
@@ -103,9 +91,6 @@
                 {#if protocols.length === 0}
                     <div class="text-center">
                         <h3>No agreements available</h3>
-                        <p>
-                            The directory currently has no available agreement records.
-                        </p>
                     </div>
                 {:else}
                     <table class="table">
@@ -217,7 +202,6 @@
 
         .card {
             position: relative;
-            padding-right: 65px !important;
             border: 1px solid #b9d6ff;
             .card-img-top {
                 width: 40px;

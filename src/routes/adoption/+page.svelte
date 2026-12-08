@@ -323,10 +323,7 @@
 
 <div class="container mb-5">
     <p class="mb-0">
-        This tool facilitates adoption of the <strong>SEAL Whitehat Safe Harbor Agreement</strong> by generating the
-        required configuration and providing flexible deployment options. You can create a V3 agreement on-chain
-        through this interface, or generate structured tuple/JSON output for subsequent deployment using Foundry scripts
-        or alternative deployment frameworks. For comprehensive guidance, please follow the
+        Create a V3 agreement or export its JSON or ABI tuple. See the
         <a
             href="https://frameworks.securityalliance.org/safe-harbor/self-adoption-guide"
             target="_blank"
@@ -381,8 +378,7 @@
                 <label for="agreementURI" class="form-label">Agreement document URI</label>
                 <input id="agreementURI" class="form-control font-monospace" bind:value={agreementDetails.agreementURI} required />
                 <p class="form-text">
-                    Confirm the document URI against the terms approved by your protocol.
-                    <a href={v3AgreementPdf} target="_blank" rel="noopener noreferrer">View the V3 agreement PDF</a>.
+                    <a href={v3AgreementPdf} target="_blank" rel="noopener noreferrer">View the V3 agreement PDF</a>
                 </p>
             </div>
             <div class="col-12 col-md-6">
@@ -407,7 +403,6 @@
 
         <div class="bounty col-12 col-lg pb-3">
             <h4 class="mb-4">Bounty Terms</h4>
-            <p>Enter the percentage and caps approved in your agreement.</p>
             <div class="row">
                 <div class="col mb-3" style="min-width: 20ch;">
                     <label for="bountyPercentage" class="form-label">Percentage</label>
@@ -704,7 +699,6 @@
 
         <div class="generate-output py-3">
             <h4 class="mb-4">Generate Output & Deploy</h4>
-            <p>Scope chain IDs must be accepted by the selected network’s V3 ChainValidator.</p>
 
             {#if scopeError || exportNotice || checkingValidator}
                 <p role="status">{scopeError || (checkingValidator ? "Checking scope chains…" : exportNotice)}</p>
@@ -808,7 +802,7 @@
                 </div>
                 <div class="modal-body">
                     {#if importedAgreement}
-                        <p>Review the imported recovery addresses and scope before applying them to the form.</p>
+                        <p>Review the imported scope and recovery addresses.</p>
                         {#each importedAgreement.chains as chain}
                             <h2 class="fs-6">{chain.caip2ChainId}</h2>
                             <p class="text-break">Recovery address <code>{chain.assetRecoveryAddress}</code></p>
@@ -820,8 +814,7 @@
                         {/each}
                     {:else}
                         <p class="text-muted mb-3">
-                            Copy the "Adoption Details" section from your adoption document as <strong>markdown</strong> and
-                            paste it below. Make sure to copy as markdown format (not plain text) for the parser to work correctly.
+                            Paste the “Adoption Details” section as Markdown.
                         </p>
                         <div class="mb-3">
                             <label for="importTextarea" class="form-label">Document Content (Markdown)</label>

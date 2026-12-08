@@ -39,8 +39,7 @@ export const rescues = Object.values(files).map(raw => parse(raw) as Rescue | nu
     .filter((rescue): rescue is Rescue => rescue !== null)
     .sort((a, b) => b.date.localeCompare(a.date));
 
-export const safeHarborRescues = rescues.filter(rescue => rescue.classification === 'confirmed_safe_harbor');
-export const otherRescues = rescues.filter(rescue => !rescue.safe_harbor);
+const safeHarborRescues = rescues.filter(rescue => rescue.classification === 'confirmed_safe_harbor');
 
 function summarize(operations: Rescue[]) {
     function total(key: 'gross_usd' | 'returned_usd' | 'bounty_usd' | 'net_usd') {

@@ -1,7 +1,6 @@
 import { rescueStats } from '$lib/rescues';
 import { getDirectory, getProtocol } from './directory';
 import facts from './adoption-facts.json';
-import tvl from './tvl-snapshot.json';
 
 interface AdoptionFact {
     name: string;
@@ -28,8 +27,6 @@ interface AdoptionFact {
 
 type IndexedProtocol = NonNullable<Awaited<ReturnType<typeof getProtocol>>>;
 const adoptionFacts = facts.listings as Record<string, AdoptionFact>;
-const fallback: Record<string, { usd: number | null }> = tvl.observations;
-const knownOverlap: Record<string, { included_in: string; evidence_url: string }> = tvl.double_count_exclusions;
 const officialRegistryChains = [...new Set(facts.registry.versions.flatMap(version =>
     version.deployments.map(deployment => deployment.caip2)))].sort();
 const excludedChains = new Set([...Object.keys(facts.discontinued_chains), ...facts.registry.testnets]);
@@ -82,17 +79,6 @@ function countsByYear(dates: Iterable<string>) {
     return Object.fromEntries(Object.entries(counts).sort());
 }
 
-function getTvlObservation(protocol?: IndexedProtocol['protocol']) {
-    const date = protocol?.tvl_updated_at;
-    const timestamp = typeof date === 'string' ? Date.parse(date)
-        : date && date.seconds * 1000 + date.nanoseconds / 1e6;
-    if (protocol && protocol.tvl_status !== 'unavailable' && Number.isFinite(protocol.tvl) && protocol.tvl >= 0 &&
-        timestamp != null && Number.isFinite(timestamp)) {
-        return { usd: protocol.tvl, timestamp: new Date(timestamp).toISOString() };
-    }
-    return null;
-}
-
 const verified = Object.entries(adoptionFacts).filter(([, fact]) => active(fact));
 const adopters = new Map(verified.filter(([, fact]) => fact.relationship !== 'product-of-another-listing')
     .map(([, fact]) => [fact.entity, fact]));
@@ -101,42 +87,18 @@ const firstDates = [...adopters.values()].flatMap(fact => fact.original_adoption
 const activeChainIds = [...new Set(verified.flatMap(([, fact]) => fact.active_scope_caip2)
     .filter(chain => !excludedChains.has(chain)))].sort();
 
-function summarizeTvl(observations: Map<string, ReturnType<typeof getTvlObservation>>, indexed?: Map<string, IndexedProtocol>) {
-    const exclusions = verified.flatMap(([slug]) => {
-        const indexedParent = indexed?.get(slug)?.protocol.tvl_included_in;
-        const parent = indexedParent ? canonicalSlug(indexedParent) : knownOverlap[slug]?.included_in;
-        if (!parent || parent === slug || !observations.get(parent)) return [];
-        return [{ slug, included_in: parent, evidence_url: knownOverlap[slug]?.included_in === parent
-            ? knownOverlap[slug].evidence_url : null }];
-    });
-    const included = [...observations].flatMap(([slug, value]) =>
-        value && !exclusions.some(entry => entry.slug === slug) ? [{ slug, ...value }] : []);
-    const subtotal = included.reduce((sum, value) => sum + value.usd, 0);
-    return {
-        usd: included.length ? Math.round(subtotal * 100) / 100 : null,
-        as_of: included.map(value => value.timestamp).sort()[0] ?? null,
-        source: 'DeFiLlama',
-        sample_size: included.length,
-        included_slugs: included.map(value => value.slug),
-        unavailable_slugs: [...observations].filter(([, value]) => !value).map(([slug]) => slug),
-        double_count_exclusions: exclusions
-    };
-}
-
-const snapshotTvl = summarizeTvl(new Map(verified.map(([slug]) => {
-    const estimate = fallback[slug]?.usd;
-    return [slug, estimate != null ? { usd: estimate, timestamp: tvl.as_of } : null];
-})));
-
 export async function loadPublicData() {
     const directory = await getDirectory();
     const indexed = new Map(directory.rows?.map(row => [canonicalSlug(row.id), row]));
-    const maintainedTvl = summarizeTvl(new Map(verified.map(([slug]) =>
-        [slug, getTvlObservation(indexed.get(slug)?.protocol)])), indexed);
-    const covered = new Set([...maintainedTvl.included_slugs, ...maintainedTvl.double_count_exclusions
-        .filter(entry => maintainedTvl.included_slugs.includes(entry.included_in)).map(entry => entry.slug)]);
-    const missingSnapshotSlugs = snapshotTvl.included_slugs.filter(slug => !covered.has(slug));
-    const source = !directory.rows ? null : missingSnapshotSlugs.length ? 'fallback' : 'firestore';
+    const protocols = directory.protocols?.map(protocol => ({
+        ...protocol,
+        reportedTvl: Number.isFinite(protocol.tvl) && protocol.tvl >= 0 ? protocol.tvl : null
+    })) ?? null;
+    const tvl = protocols?.filter(protocol => protocol.reportedTvl !== null) ?? [];
+    const aggregateTvl = tvl.reduce((sum, protocol) => sum + (protocol.reportedTvl ?? 0), 0);
+    const timestamps = tvl.map(({ tvl_updated_at: date }) => typeof date === 'string' ? Date.parse(date)
+        : date ? date.seconds * 1000 + date.nanoseconds / 1e6 : NaN);
+    const oldest = timestamps.length && timestamps.every(Number.isFinite) ? Math.min(...timestamps) : null;
     const rows = Object.entries(adoptionFacts).map(([slug, fact]) => {
         const record = indexed.get(slug);
         const revision = agreementEvidence(slug, record);
@@ -176,22 +138,18 @@ export async function loadPublicData() {
         additional_registry_mainnets: facts.registry.additional_mainnets,
         registry_testnets: facts.registry.testnets,
         aggregate_adopter_tvl: {
-            ...(source === 'fallback' ? snapshotTvl : maintainedTvl),
-            dataset: source,
+            usd: aggregateTvl > 0 ? aggregateTvl : null,
+            as_of: oldest === null ? null : new Date(oldest).toISOString(),
+            source: 'DeFiLlama',
+            dataset: protocols === null ? null : 'firestore',
+            sample_size: tvl.length,
+            included_slugs: tvl.map(protocol => protocol.id),
+            unavailable_slugs: protocols?.filter(protocol => protocol.reportedTvl === null).map(protocol => protocol.id) ?? [],
+            double_count_exclusions: []
         },
-        firestore_adopter_tvl: { ...maintainedTvl, missing_snapshot_slugs: missingSnapshotSlugs },
         safe_harbor_rescues: rescueStats,
         adoption_records: rows
     };
 
-    return {
-        statistics,
-        protocols: directory.protocols?.map(protocol => ({
-            ...protocol,
-            reportedTvl: source === 'fallback' ? fallback[canonicalSlug(protocol.id)]?.usd ?? null
-                : getTvlObservation(protocol)?.usd ?? null
-        })).sort((a, b) => (b.reportedTvl ?? -1) - (a.reportedTvl ?? -1)) ?? null
-    };
+    return { statistics, protocols };
 }
-
-export type PublicStats = Awaited<ReturnType<typeof loadPublicData>>['statistics'];

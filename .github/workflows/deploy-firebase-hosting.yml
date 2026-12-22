@@ -1,4 +1,4 @@
-name: Deploy reviewed Safe Harbor release to Firebase Hosting
+name: Preview reviewed Safe Harbor links on Firebase Hosting
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: safe-harbor-d9e89-live-hosting
+  group: safe-harbor-d9e89-reviewed-links-preview
   cancel-in-progress: false
 
 jobs:
@@ -19,7 +19,7 @@ jobs:
       - name: Check out the reviewed release
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 0c8858c3c57e9b8243faa63a2d0e913fb5160404
+          ref: 9e486d48f6ce073c41f96f7cd497078bccd043c6
           persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -61,9 +61,9 @@ jobs:
                   }"""
           prepare.write_text(source.replace(assign, guard))
 
-      - name: Deploy live Hosting and its framework-managed SSR backend
+      - name: Deploy to the reviewed-links preview channel for one day
         env:
-          FIREBASE_CLI_EXPERIMENTS: webframeworks
+          FIREBASE_CLI_EXPERIMENTS: webframeworks,pintags
           SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SAFE_HARBOR_D9E89 }}
         run: |
           set -eu
@@ -74,4 +74,4 @@ jobs:
           unset SERVICE_ACCOUNT_JSON
           jq -e '.type == "service_account" and .project_id == "safe-harbor-d9e89"' "$GOOGLE_APPLICATION_CREDENTIALS" >/dev/null
           export PATH="$RUNNER_TEMP/tools/node_modules/.bin:$PATH"
-          firebase deploy --non-interactive --project safe-harbor-d9e89 --only hosting
+          firebase hosting:channel:deploy reviewed-links --expires 1d --no-authorized-domains --project safe-harbor-d9e89 --non-interactive

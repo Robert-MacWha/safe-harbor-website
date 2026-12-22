@@ -36,6 +36,31 @@ jobs:
           yarn install --frozen-lockfile --non-interactive
           yarn build
 
+      # Remove when https://github.com/firebase/firebase-tools/pull/10925 ships.
+      - name: Reject extension changes and omit empty plans (Firebase CLI 16.0.1)
+        shell: python
+        run: |
+          from pathlib import Path
+          import hashlib,json,os
+          root = Path(os.environ['RUNNER_TEMP']) / 'tools/node_modules/firebase-tools'
+          package = json.loads((root / 'package.json').read_text())
+          if (package['name'], package['version']) != ('firebase-tools', '16.0.1'):
+              raise SystemExit('Unexpected Firebase CLI package')
+          prepare = root / 'lib/deploy/functions/prepare.js'
+          if hashlib.sha256(prepare.read_bytes()).hexdigest() != '26c8e3473e5afeaf0e1f47dc53d3c26532ac5890d3e26eb84e39730def87c1cf':
+              raise SystemExit('Unexpected Firebase functions preparation code')
+          source = prepare.read_text()
+          assign = '        context.extensions = extContext;\n        payload.extensions = extPayload;'
+          if source.count(assign) != 1:
+              raise SystemExit('Unexpected extensions plan handoff')
+          # Keep normal extension discovery, including its permission checks and warnings.
+          # Never forward an empty plan to the billing check or allow extension changes.
+          guard = """        if (Object.keys(extPayload).length || Object.keys(extContext).length ||
+                      Object.values(wantBuilds).some(b => Object.keys(b.extensions ?? {}).length)) {
+                      throw new Error("This Hosting release cannot deploy Firebase Extensions.");
+                  }"""
+          prepare.write_text(source.replace(assign, guard))
+
       - name: Deploy live Hosting and its framework-managed SSR backend
         env:
           FIREBASE_CLI_EXPERIMENTS: webframeworks

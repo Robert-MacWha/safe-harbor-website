@@ -10,6 +10,7 @@ interface AdoptionFact {
     original_adoption_date: string | null;
     evidence_url: string;
     notes: string;
+    reviewed_at?: string;
     reviewed_reference: string | null;
     reviewed_registration_tx: string | null;
     reviewed_agreement_address?: string;
@@ -58,7 +59,7 @@ export function agreementEvidence(id: string, row?: IndexedProtocol) {
         Boolean(row?.agreementUpdatedAt && row.agreementUpdatedAt === fact.reviewed_agreement_updated_at);
 
     return {
-        date: facts.reviewed_at.slice(0, 10),
+        date: (fact.reviewed_at ?? facts.reviewed_at).slice(0, 10),
         firstAdoption: fact.original_adoption_date,
         entity: fact.entity,
         registrationStatus: historicalRegistration ? 'superseded' : verifiedRegistration ? 'matched-registration' :
@@ -102,13 +103,13 @@ export async function loadPublicData() {
     const rows = Object.entries(adoptionFacts).map(([slug, fact]) => {
         const record = indexed.get(slug);
         const revision = agreementEvidence(slug, record);
-        const { reviewed_reference, reviewed_registration_tx, reviewed_registry_chain, reviewed_agreement_updated_at, reviewed_agreement_address,
+        const { reviewed_at, reviewed_reference, reviewed_registration_tx, reviewed_registry_chain, reviewed_agreement_updated_at, reviewed_agreement_address,
             bounty_terms, current_registrations, ...evidence } = fact;
         return { slug, ...evidence, active: active(fact), indexed: Boolean(record?.agreement),
             indexed_registration_status: record?.agreement ? revision?.registrationStatus : null,
             indexed_revision_needs_review: revision?.needsReview ?? false,
             indexed_terms_as_of: record?.agreement ? record.agreementUpdatedAt : null,
-            registry_snapshot: { as_of: facts.reviewed_at, registrations: current_registrations ?? [], bounty_terms: bounty_terms ?? null } };
+            registry_snapshot: { as_of: reviewed_at ?? facts.reviewed_at, registrations: current_registrations ?? [], bounty_terms: bounty_terms ?? null } };
     });
     const statistics = {
         schema_version: 1,

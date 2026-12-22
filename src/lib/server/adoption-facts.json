@@ -539,6 +539,29 @@
       "reviewed_registry_chain": 137,
       "reviewed_agreement_updated_at": "2026-05-04T02:36:10.171168Z"
     },
+    "predict-fun": {
+      "reviewed_at": "2026-12-22T18:51:04Z",
+      "name": "predict.fun",
+      "relationship": "direct",
+      "entity": "predict.fun",
+      "original_adoption_date": "2026-12-16",
+      "scope_first_registration_date": "2026-12-16",
+      "status": "active",
+      "notes": "",
+      "evidence_url": "https://bscscan.com/tx/0xf238b653005dcf93bd7b5d61a046c09583fc87e01de29219a11d107fa0afe59f",
+      "active_scope_caip2": ["eip155:56"],
+      "reviewed_reference": "safeHarborAgreements/56-0x326733493e143b8904716e7a64a9f4fb6a185a2c-0xf238b653005dcf93bd7b5d61a046c09583fc87e01de29219a11d107fa0afe59f-556",
+      "reviewed_registration_tx": "0xf238b653005dcf93bd7b5d61a046c09583fc87e01de29219a11d107fa0afe59f",
+      "reviewed_agreement_address": "0xe885c5aec02761441893948bc0a2f0110ac61cf6",
+      "indexed_registration_status": "active",
+      "registry_versions": ["V3"],
+      "current_registrations": [
+        {"tx": "0xf238b653005dcf93bd7b5d61a046c09583fc87e01de29219a11d107fa0afe59f", "agreement": "0xe885c5aec02761441893948bc0a2f0110ac61cf6", "chain": "eip155:56", "url": "https://bscscan.com/tx/0xf238b653005dcf93bd7b5d61a046c09583fc87e01de29219a11d107fa0afe59f"}
+      ],
+      "bounty_terms": {"percentage": 5, "cap_usd": 250000},
+      "reviewed_registry_chain": 56,
+      "reviewed_agreement_updated_at": "2026-12-22T18:50:40.039899Z"
+    },
     "quickswap": {
       "name": "Quickswap",
       "relationship": "direct",

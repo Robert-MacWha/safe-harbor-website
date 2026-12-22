@@ -7,6 +7,10 @@ export const v3AgreementPdf = `${ipfsViewer}${v3AgreementCid}`;
 export function agreementViewer(value?: string) {
     if (!value) return undefined;
     const uri = value.trim();
+    if (uri === 'https://bafybeiakxvysdvsvupqcibkpifugzwcnllzt2udjk3l4yhcix7dqxxqyp4.ipfs.w3s.link/agreement.pdf' ||
+        uri === 'https://bafybeiakxvysdvsvupqcibkpifugzwcnllzt2udjk3l4yhcix7dqxxqyp4.ipfs.inbrowser.link/agreement.pdf') {
+        return 'https://raw.githubusercontent.com/security-alliance/safe-harbor/abdfddb1c9de4706473f5da12dcbdd54c12e26ca/documents/agreement.pdf';
+    }
     const native = uri.match(/^ipfs:\/\/(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]+)([/?#][^\s\\]*)?$/);
     if (native) {
         const root = `${ipfsViewer}${native[1]}`;

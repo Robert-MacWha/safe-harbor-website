@@ -1,0 +1,52 @@
+name: Deploy reviewed Safe Harbor release to Firebase Hosting
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safe-harbor-d9e89-live-hosting
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Robert-MacWha/safe-harbor-website'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the reviewed release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 0c8858c3c57e9b8243faa63a2d0e913fb5160404
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.23.3'
+          package-manager-cache: false
+
+      - name: Validate the hosting target and build without deployment credentials
+        run: |
+          jq -e '.projects.default == "safe-harbor-d9e89"' .firebaserc >/dev/null
+          jq -e '.hosting.source == "." and .hosting.frameworksBackend.region == "us-east1"' firebase.json >/dev/null
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund yarn@1.22.22 firebase-tools@16.0.1
+          export PATH="$RUNNER_TEMP/tools/node_modules/.bin:$PATH"
+          yarn install --frozen-lockfile --non-interactive
+          yarn build
+
+      - name: Deploy live Hosting and its framework-managed SSR backend
+        env:
+          FIREBASE_CLI_EXPERIMENTS: webframeworks
+          SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SAFE_HARBOR_D9E89 }}
+        run: |
+          set -eu
+          umask 077
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-adc.json"
+          trap 'rm -f -- "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "${SERVICE_ACCOUNT_JSON:?Missing Firebase service account}" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          unset SERVICE_ACCOUNT_JSON
+          jq -e '.type == "service_account" and .project_id == "safe-harbor-d9e89"' "$GOOGLE_APPLICATION_CREDENTIALS" >/dev/null
+          export PATH="$RUNNER_TEMP/tools/node_modules/.bin:$PATH"
+          firebase deploy --non-interactive --project safe-harbor-d9e89 --only hosting

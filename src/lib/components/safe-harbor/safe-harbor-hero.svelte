@@ -18,6 +18,22 @@
 
     let props: Props = $props();
 
+    function agreementLink(uri: string) {
+        const v1 = "bafybeiakxvysdvsvupqcibkpifugzwcnllzt2udjk3l4yhcix7dqxxqyp4";
+        const v3 = "bafkreiernns2f4nv2uzvwtzjc2jboyivsu2mixz33y3xo7cvtllsuao6jy";
+        switch (uri.trim()) {
+            case `https://${v1}.ipfs.w3s.link/agreement.pdf`:
+            case `https://${v1}.ipfs.inbrowser.link/agreement.pdf`:
+                return "https://raw.githubusercontent.com/security-alliance/safe-harbor/abdfddb1c9de4706473f5da12dcbdd54c12e26ca/documents/agreement.pdf";
+            case `ipfs://${v3}`:
+            case `https://${v3}.ipfs.w3s.link`:
+            case `https://${v3}.ipfs.w3s.link/`:
+                return `https://ipfs.filebase.io/ipfs/${v3}`;
+            default:
+                return uri;
+        }
+    }
+
     const registryTxHref =
         props.chain && props.registryTransaction
             ? props.chain?.TXScan.replace("{tx}", props.registryTransaction)
@@ -56,7 +72,7 @@
                 {/if}
                 {#if props.agreementURI}
                     <div class="me-2 mb-3">
-                        <a class="tag tag-secondary" href={props.agreementURI}>
+                        <a class="tag tag-secondary" href={agreementLink(props.agreementURI)}>
                             Agreement
                         </a>
                     </div>

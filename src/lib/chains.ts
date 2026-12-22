@@ -24,8 +24,8 @@ export const Chains: Chain[] = [
         ID: 56,
         Icon: "https://icons.llamao.fi/icons/chains/rsz_binance.jpg?w=48&h=48",
         Scan: "https://bscscan.com",
-        TXScan: "https://bscscan.io/tx/{tx}",
-        AddressScan: "https://bscscan.io/address/{address}",
+        TXScan: "https://bscscan.com/tx/{tx}",
+        AddressScan: "https://bscscan.com/address/{address}",
     },
     {
         Name: "Arbitrum",
